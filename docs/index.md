@@ -11,9 +11,10 @@ We compete in RoboCupJunior in the **Soccer 2v2 Lightweight** league. These docs
 
 ## Chapters
 
-- [Architecture](architecture.md) — the real data paths: Teensy ↔ ESP32 (serial, `DataSync`) and ESP32 ↔ ESP32 (ESP-NOW)
-- [Teensy Code](teensy-code.md) — tactics program, `systemlib`, PlatformIO configuration
-- [ESP32 Code](esp32-code.md) — `Main.cpp`, position from radar, `esp_link`
+- [Architecture](architecture.md) — the real data paths: Teensy ↔ ESP32 (serial, `DataSync`) and ESP32 ↔ ESP32 (ESP-NOW), SensorGuard, timing constants
+- [Teensy Code](teensy-code.md) — `systemlib`, PlatformIO configuration, CPU clock, PDS telemetry, CI, movement API
+- [Teensy Tactics](teensy-tactics.md) — the game program in detail: world model, line guards, ball approach, attacking, state machine
+- [ESP32 Code](esp32-code.md) — `Main.cpp`, position from radar, `RadarArray`, `esp_link`
 
 ## Key sources inside the code
 
