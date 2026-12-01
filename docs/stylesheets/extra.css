@@ -1,0 +1,29 @@
+/* Kompaktere Tabellen — viele Tabellen in der Doku, besser scanbar */
+.md-typeset table:not([class]) {
+  font-size: 0.68rem;
+}
+.md-typeset table:not([class]) th {
+  font-size: 0.64rem;
+  text-transform: none;
+}
+
+/* H2-Abschnitte klar voneinander trennen */
+.md-typeset h2 {
+  margin-top: 2.2em;
+  padding-top: 0.6em;
+  border-top: 1px solid var(--md-default-fg-color--lightest);
+}
+
+/* Etwas ruhigere Zeilenlängen und Abstände */
+.md-typeset {
+  font-size: 0.76rem;
+  line-height: 1.6;
+}
+.md-typeset .admonition-title {
+  font-size: 0.7rem;
+}
+
+/* Code-Inline etwas dezenter */
+.md-typeset code {
+  padding: 0 0.25em;
+}

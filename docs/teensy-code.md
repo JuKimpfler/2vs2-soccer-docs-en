@@ -106,7 +106,7 @@ void loop() {
 10. `updateHeadingController()` → `updateMotors()` (70–160 µs) → `kickUpdate(100)` — maintains the 100 ms kicker pulse and reliably resets the output pin
 11. Reset the `BNO_Calib` flag after 200 ms
 
-All sensors and their wiring in detail: [Sensor libraries](sensors.md).
+All sensors and their wiring in detail: [Sensor libraries](sensors/index.md).
 
 ### Hardware switches (`SYS_EN_*` in `params.h`)
 
@@ -132,7 +132,7 @@ The controller computes internally in radians; `setHeading()` therefore expects 
 
 ### Position — comes from the ESP32
 
-The Teensy does **not** compute the position itself: after `datasync.update()`, `readSensors()` takes it from the `DataSync` — the ESP32 fuses odometry + radar there (1D Kalman per axis). Details: [ESP32 code](esp32-code.md#position-determination-systemlib-on-the-esp32) and [Sensor libraries](sensors.md#where-the-sensor-data-ends-up-position-fusion-on-the-esp32).
+The Teensy does **not** compute the position itself: after `datasync.update()`, `readSensors()` takes it from the `DataSync` — the ESP32 fuses odometry + radar there (1D Kalman per axis). Details: [ESP32 code](esp32-code.md#position-determination-systemlib-on-the-esp32) and [Sensor libraries](sensors/fusion.md).
 
 ```cpp
 PositionData p = sys.givePosition();   // X, Y [cm], Certainty 0..1, AtGoal, XValid/YValid
@@ -206,7 +206,7 @@ Additional custom targets for build + BT upload on Node1/Node2/both appear in th
 
 - `delay(debugTimeout)` is set to 0 in the init (`setDebugTimeout(0)`) — nothing blocks in game operation; adjustable for tests via `setDebugTimeout()`.
 - `readUS()` commented out → all `giveUS_*()` return 0.
-- IR raw-data output disabled via `#if false`; the distance conversion exists (`xAusY`/LUT), see [Sensor libraries](sensors.md#ir-ring-libirir_ringh).
+- IR raw-data output disabled via `#if false`; the distance conversion exists (`xAusY`/LUT), see [Sensor libraries](sensors/teensy.md#ir-ring-libirir_ringh).
 - Controllers are created with `new` and never freed.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` are never evaluated; the dribbler is not driven in `updateMotors()`.
 - `src/Test-Controller.cpp` does not compile in this state (calls non-existent functions).

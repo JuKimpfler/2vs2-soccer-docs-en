@@ -10,30 +10,49 @@ theme:
   language: en
   features:
     - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.indexes
+    - navigation.top
+    - navigation.instant
+    - navigation.tracking
+    - toc.follow
     - content.code.copy
+    - content.code.select
+    - content.tabs.link
+    - search.highlight
+    - search.suggest
+    - search.share
   palette:
     - scheme: default
       toggle:
         icon: material/weather-night
-        name: Switch to dark mode
+        name: Dark mode
     - scheme: slate
       toggle:
         icon: material/weather-sunny
-        name: Switch to light mode
+        name: Light mode
 markdown_extensions:
   - admonition
+  - attr_list
+  - md_in_html
   - pymdownx.superfences
   - pymdownx.details
   - pymdownx.tabbed
   - tables
   - toc:
       permalink: true
+extra_css:
+  - stylesheets/extra.css
 nav:
   - Home: index.md
   - Architecture: architecture.md
-  - Teensy Code: teensy-code.md
-  - Teensy Tactics: teensy-tactics.md
-  - Sensor Libraries: sensors.md
+  - Teensy:
+    - teensy-code.md
+    - teensy-tactics.md
+  - Sensors:
+    - sensors/index.md
+    - sensors/teensy.md
+    - sensors/esp32.md
+    - sensors/fusion.md
   - ESP32 Code: esp32-code.md
