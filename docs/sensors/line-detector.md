@@ -1,10 +1,16 @@
-# LineDetector (`lib/LineDetector`)
+# LineDetector
 
 The LineDetector converts the 48 raw voltages of the line sensors into a robust signal: **angle to the line, penetration depth, whether a line is currently visible**. It is the basis of the line guards in the tactics ("drive away from the line").
 
 - **Board:** Teensy 4.0 (but **hardware-independent** and testable on a PC: `tools/line_test`)
 - **Driver:** `lib/LineDetector/LineDetector.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/LineDetector/LineDetector.h), documentation in the repo as `LineDetector.md`
 - **Sensors:** 6× ADC108S102 on the 74HC138 decoder (see [ADC108S102](adc.md)) → 48 values
+
+## Use in the main program
+
+- **Call:** `updateLine()` every cycle (guard `gLine`, budget 2500 µs, ≈ 250 µs measured): reads the 6 line ADCs, fills `line_array[48]` and calls `lineDet.update(line_array, nowUs)`.
+- **Tactics:** `giveLineAngle()`/`giveLineDepth()`/`giveLinePresent()` feed the line guards ("drive away from the line"); `line_bool_array` and `LineSensorSchwelle[48]` flow into the world model.
+- **Start-up behaviour:** until `giveLineCalibrated()` reports `true`, the output is not yet trustworthy — in the init phase (300 ms + 20 samples) the detector learns the floor.
 
 ## Core idea: dynamic thresholds
 

@@ -1,8 +1,14 @@
-# TCA9534DW (`lib/TCA9534DW`) — I/O expander
+# I/O expander (TCA9534DW)
 
 The TCA9534DW is an 8-bit I/O expander over I2C. The Teensy board carries **five of them** on the TNS bus (`Wire1`): two for the motor ESCON lines, one for supply enables and two on the SwitchBoard for switches/buttons.
 
 - **Board:** Teensy 4.0 · **Bus:** `Wire1` · **Driver:** `lib/TCA9534DW/TCA9534DW.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/TCA9534DW/TCA9534DW.h)
+
+## Use in the main program
+
+- **Writing (every cycle):** `updateMotors()` renews the ESCON lines of the four motors (`Motor12_EXP.write(out & 0xFF)`, `Motor34_EXP.write(out >> 8)`).
+- **Reading (50 ms):** `readExpanders()` reads the SwitchBoard + `MAIN_SWITCH1`/`MAIN_BUTTON1` throttled; the kill switch comes from this cache (`giveExpander(0, 3)`).
+- **Once (init):** `Power_EXP` is configured only at start (`POWER_EXP_RUN` + `enableVMOT()`/`enableVDRIB()`/`disableLIGHTBARRIER()`/`enableLINE()`/`enableI2C()`).
 
 ## Driver API
 

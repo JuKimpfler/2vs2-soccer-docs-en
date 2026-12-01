@@ -1,9 +1,15 @@
-# SensorGuard (`lib/SensorGuard`)
+# SensorGuard
 
 The SensorGuard is the **time-budget and failure system** for all sensors. Idea: a blocking or defective sensor must never stall the whole cycle or take other sensors down with it. Each sensor gets a microsecond budget; if it exceeds it repeatedly, **only it** is switched off.
 
 - Board: both (Teensy *and* ESP32, same library)
 - Driver: [lib/SensorGuard](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/SensorGuard) in the esp32_code repo (identical in the teensy_code)
+
+## Use in the main program
+
+- **Place in the cycle:** every sensor read block is wrapped in `begin()/end()/endCycle()`; at the end of each cycle the hub evaluates the total consumption against `CYCLE_WARN_US` (10 ms).
+- **Effect:** after 3 failed cycles the sensor disappears from the mask; the tactics sees this via `sensorMask` (PDS channel 27) resp. `sensorMaskEsp` (channel 28).
+- **Match operation:** with `setSensorProbes(false)` a failure during a match becomes final — no more retry attempts on the bus.
 
 ## Mechanism
 

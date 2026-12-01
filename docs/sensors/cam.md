@@ -1,8 +1,14 @@
-# Cam (`lib/Cam`) — OpenMV cameras
+# Cameras (OpenMV)
 
 Two OpenMV cameras provide the **goal bearing** (angle to the goal in the field coordinate system). This allows the tactics to align towards the goal even when the position (radar/fusion) is currently unreliable.
 
 - **Board:** Teensy 4.0 · **Bus:** 2× UART · **Driver:** `lib/Cam/Cam.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Cam/Cam.h)
+
+## Use in the main program
+
+- **Call:** in `readSensors()` each cycle runs `Cam1.Update(BNO_OrbitDir)` / `Cam2.Update(...)` — measured < 1 µs.
+- **Tactics:** `giveCam1Angle()`/`giveCam2Angle()` deliver the goal bearing in the field frame; the tactics aligns to the goal with it when the position is unreliable.
+- **Heading source:** `BNO_OrbitDir` comes from the ESP32 (see [BNO055](bno055.md)) — camera and heading are merged here.
 
 ## The two instances
 

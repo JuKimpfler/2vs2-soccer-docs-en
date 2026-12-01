@@ -1,9 +1,15 @@
-# Switches, buttons, start/RCJ (SwitchBoard + fancyBTN)
+# Switches & buttons
 
 All control elements of the robot: five switches, the start switch, five buttons and the RCJ jury start interface. They hang on two TCA9534 expanders on the SwitchBoard and are evaluated by `systemlib`.
 
 - **Board:** Teensy 4.0 · **Bus:** `Wire1` · **Driver:** `lib/fancyBTN/fancyBTN.h` (+ TCA9534DW, see [I/O expander](io-expander.md))
 - **Relevant code:** `readExpanders()`, `giveStart()`, `updateMotors()` in `lib/systemlib/systemlib.cpp`
+
+## Use in the main program
+
+- **Call:** `readExpanders()` every 50 ms (guard `gExp`); `fancyBTN.update()` on the other hand **every cycle**.
+- **Tactics/start:** `giveStart()` decides between RCJ jury and the physical start switch; the `fancyBTNstates[5]` are available for menus/debug.
+- **Safety:** the kill switch is read in `updateMotors()` from the cache; with `swValid == false` `SW_FAILSAFE_KILL` stops all motors.
 
 ## Pin assignment
 

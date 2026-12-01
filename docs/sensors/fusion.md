@@ -1,4 +1,4 @@
-# Position fusion on the ESP32
+# Position fusion
 
 The Teensy only knows **where it wants to go** (tactics) — where it stands on the field is computed by the **ESP32**: from the four XM125 radar distances and the wheel odometry, combined in a **1D Kalman filter per axis**. The result (X/Y in cm) goes back to the Teensy via the `DataSync`.
 

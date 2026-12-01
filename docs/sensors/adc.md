@@ -1,9 +1,15 @@
-# ADC108S102 (`lib/ADC108S102`) — SPI ADC
+# ADC108S102
 
 The ADC108S102 is an **8-channel SPI ADC** (10 bit, 0–3300 mV). The Teensy board carries **seven instances**: six line ADCs behind the 74HC138 decoder and one motor ADC (IC10) directly on its CS pin.
 
 - **Board:** Teensy 4.0 · **Bus:** SPI (MOSI 11 / MISO 12 / SCK 13)
 - **Driver:** `lib/ADC108S102/ADC108S102.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/ADC108S102/ADC108S102.h)
+
+## Use in the main program
+
+- **Motor ADC (IC10):** read in `updateMotors()` **every cycle**; `scaleMotorRpm()`/`scaleMotorCur()` fill `MoData*.Speed_real` and `MoData*.Current` — the **measured** wheel values.
+- **Line ADCs:** read in `updateLine()` in burst mode (`SYS_LINE_ADC_BURST = 1`) and fill `line_array[48]` for the [LineDetector](line-detector.md).
+- **Forwarding:** `Motor_SpeedVL/VR/HL/HR` go to the ESP32 via the `DataSync` and are the odometry input of the [position fusion](fusion.md); the currents serve motor monitoring.
 
 ## Two wiring variants (constructors)
 

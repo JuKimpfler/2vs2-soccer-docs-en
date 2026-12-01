@@ -1,9 +1,15 @@
-# IR ring (`lib/IR/ir_ring.h`)
+# IR ring
 
 The IR ring is the robot's central sensor: it detects the ball and provides **direction and distance** — the basis for ball tracking, `hasBall` and the ball position in the field coordinate system.
 
 - **Board:** Teensy 4.0 · **Bus:** `Wire1` (TNS bus, 1 MHz) · **Address:** 0x0A
 - **Driver:** `lib/IR/ir_ring.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/IR/ir_ring.h)
+
+## Use in the main program
+
+- **Call:** `readIR()` in every cycle of the Teensy main loop — guarded by `gIR` (budget 2500 µs, ≈ 260 µs measured), so not throttled, but switchable off.
+- **Tactics:** `IR_Angle`, `IR_Distance` and `giveHasBall()` are the basis of ball tracking and orbit; from them `systemlib` builds the `Ball_Position` in the field frame.
+- **Interaction:** the ball angle is rotated into the field frame with `BNO_OrbitDir` (heading from the ESP32, see [BNO055](bno055.md)).
 
 ## Hardware
 

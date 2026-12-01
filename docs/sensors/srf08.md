@@ -1,8 +1,13 @@
-# SRF08 (`lib/SRF08`) — ultrasonic (currently disabled)
+# SRF08
 
 The SRF08 is an I2C ultrasonic rangefinder. The driver in the repo is mature (non-blocking, with a filter pipeline) — **but `readUS()` is commented out in `systemlib`, so all `giveUS_*()` return 0.** The library is kept for later use.
 
 - **Board:** Teensy 4.0 (historical) · **Bus:** I2C · **Driver:** `lib/SRF08/SRF08.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/SRF08/SRF08.h)
+
+## Use in the main program
+
+- **Currently none:** `readUS()` is commented out in `systemlib`; all `giveUS_*()` return 0.
+- **Re-integration:** the call site would be the sensor read chain (non-blocking: trigger, fetch later); the driver itself is cycle-safe.
 
 ## Non-blocking state machine
 
