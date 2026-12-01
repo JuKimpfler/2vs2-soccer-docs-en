@@ -1,0 +1,30 @@
+name: Docs-Sync vorbereiten (GitLab → Copilot)
+
+on:
+  schedule:
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: docs-sync
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: GitLab-Änderungen sammeln und Copilot-Issue anlegen
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+          DOCS_LANGUAGE: en
+          SYNC_GATE_HOURS: "47"
+        run: python .github/scripts/docs_sync_prepare.py
