@@ -7,14 +7,15 @@ We compete in RoboCupJunior in the **Soccer 2v2 Lightweight** league. These docs
 | Computer | Repo | Role (per code) |
 |---|---|---|
 | **Teensy 4.0** | [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) | IR ring, lines, drives (ESCON), kicker/dribbler, A* tactics, PDS telemetry |
-| **ESP32-S3** | [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) | Position from 4x XM125 radar + BNO055, SensorGuard, ESP-NOW link to the partner robot |
+| **ESP32-S3** | [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) | Position from odometry + 4x XM125 radar (fusion) + BNO055, SensorGuard, ESP-NOW link to the partner robot |
 
 ## Chapters
 
 - [Architecture](architecture.md) — the real data paths: Teensy ↔ ESP32 (serial, `DataSync`) and ESP32 ↔ ESP32 (ESP-NOW), SensorGuard, timing constants
 - [Teensy Code](teensy-code.md) — `systemlib`, PlatformIO configuration, CPU clock, PDS telemetry, CI, movement API
 - [Teensy Tactics](teensy-tactics.md) — the game program in detail: world model, line guards, ball approach, attacking, state machine
-- [ESP32 Code](esp32-code.md) — `Main.cpp`, position from radar, `RadarArray`, `esp_link`
+- [Sensor Libraries](sensors.md) — every sensor library in detail: bus, pins, addresses, init, reading, API (IR ring, LineDetector, expanders, buttons/start/RCJ, INA219, Cam, BNO055, XM125, …)
+- [ESP32 Code](esp32-code.md) — `Main.cpp`, position fusion (odometry + radar), `RadarArray`, `esp_link`
 
 ## Key sources inside the code
 

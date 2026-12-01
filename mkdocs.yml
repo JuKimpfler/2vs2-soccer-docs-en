@@ -35,4 +35,5 @@ nav:
   - Architecture: architecture.md
   - Teensy Code: teensy-code.md
   - Teensy Tactics: teensy-tactics.md
+  - Sensor Libraries: sensors.md
   - ESP32 Code: esp32-code.md

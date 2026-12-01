@@ -19,7 +19,7 @@ Description strictly based on the code of the two repos [teensy_code](https://gi
                                          ESP32 of the partner robot
 ```
 
-- The **ESP32-S3** measures heading (BNO055) and the 4 wall distances (XM125 radar) and computes the field position from them (`calculatePosition()`). It also reads the SwitchBoard and operates the radio link to the partner robot.
+- The **ESP32-S3** measures heading (BNO055) and the 4 wall distances (XM125 radar) and **fuses the field position from odometry (measured wheel speeds) + radar** with a 1D Kalman filter per axis (`calculatePosition()`). It also operates the radio link to the partner robot.
 - The **Teensy 4.0** receives position and heading from the ESP32, reads the IR ring and lines, controls heading with ADRC/PID, drives the motors and plays the tactics including A* pathfinding and shooting.
 - The **two robots** of the team exchange positions, ball, `hasBall`, battery voltage and strategy via the ESP-NOW bridge (`esp_link`).
 
@@ -50,7 +50,7 @@ Switch  ──┘                       │ DataSync (serial)
 
 | Field | Content |
 |---|---|
-| `PositionX`, `PositionY` | field position [cm] from the radar values |
+| `PositionX`, `PositionY` | field position [cm], fused on the ESP32 from odometry + radar (1D Kalman) |
 | `Position_Cert` | plausibility of the position (0…1) |
 | `Position_AtGoal`, `Position_XVal`, `Position_YVal` | goal correction valid / axis valid |
 | `BNO_Heading` | heading in degrees (±180, with decimals) |
@@ -63,7 +63,7 @@ Switch  ──┘                       │ DataSync (serial)
 
 | Field | Content |
 |---|---|
-| `Motor_SpeedVL/VR/HL/HR` | target speeds of the four wheels |
+| `Motor_SpeedVL/VR/HL/HR` | **measured** wheel speeds (`Speed_real`) — feed the position fusion on the ESP32 |
 | `BallPositionX`, `BallPositionY` | ball position on the field (from the IR ring) |
 | `hasBall` | ball in the capture zone (LDR) |
 | `Strategie` | current strategy |

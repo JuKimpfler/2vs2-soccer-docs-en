@@ -94,33 +94,37 @@ Interesting aspects of this structure:
 `lib/RadarArray/RadarArray.md` in the repo describes the 4 XM125 sensors; the library solves the central problem: one XM125 needs several ms per measurement — queried serially that would blow up the cycle.
 
 - **Non-blocking:** each radar measurement runs over several cyclic steps (trigger → check for result → read out), distributed across many loop cycles. Only ~1 ms of work falls into each cycle, no waiting pauses.
-- **Data record:** `RadarData { Dist, Strenght, Peaks, isCon, Time }` —
-  - `Dist` in counts (not directly mm; conversion via the systemlib parameters),
+- **Data record:** `RadarData { Dist, DistRaw, Strenght, Peaks, isCon, Time }` —
+  - `Dist` is the **alpha-beta-filtered value in counts**, `DistRaw` the unfiltered one (for the position fusion); counts, not directly mm
   - `Strenght` = signal quality of the peak,
   - `Peaks` = number of reflections found,
   - `isCon` = connection to the sensor is up,
   - `Time` = timestamp of the measurement (basis for the age/certainty decay).
-- **Sensor order:** `RadarVo = 0`, `RadarLi = 1`, `RadarHi = 2`, `RadarRe = 3` (front/left/back/right).
+- **Sensor order:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x54), `RadarHi = 2` (0x53), `RadarLi = 3` (0x52) — front/right/back/left.
+- A detailed sub-chapter on the XM125 driver and the radar wiring: [Sensor libraries](sensors.md#radararray-xm125-libradararray-libxm125-on-the-esp32).
 
 ## Position determination (systemlib on the ESP32)
 
-The field position is computed **on the ESP32** and reported to the Teensy via `DataSync`:
+The field position is **fused on the ESP32 from odometry + radar** and reported to the Teensy via `DataSync`:
 
-- Sensors: **4x XM125 radar** (`RadarArray`, positions front/left/back/right) and **BNO055** (heading)
-- `calculatePosition()` computes per axis with the **pair of opposing sensors**: both measure the same field span, their sum must match
+- **Odometry:** the ESP32 reads the **measured** wheel speeds (`Motor_SpeedVL/VR/HL/HR` = `Speed_real` from the Teensy) and converts them with `calculateFieldVelocityFromMotorRpm()` into a field velocity (wheel matrix, rotation with heading midpoint, `ODO_SCALE_X/Y` 0.860)
+- **Radar:** 4x XM125 (`RadarArray`, front/right/back/left) and the **BNO055** (heading)
+- `calculatePosition()` runs a **1D Kalman filter per axis**: odometry leads (prediction `x += v·dt`), the radar corrects (`R = (FUS_SIGMA_RADAR_CM / certainty)² · tiltFactor`)
+- **The radar pair check** yields 0–2 measurements per axis for the filter: both opposing sensors measure the same field span, their sum must match
   - Individually: the sensor must answer, have a peak, the value must fit the field
   - **Blind zone** near the wall: values above `span − POS_BLIND_CM` are dropped (the radar can no longer see the wall there)
   - **Pair check:** sum too small → a sensor saw an obstacle, the **longer** path wins; sum too large → wall missed (multipath echo), the **shorter** one wins
-- **Goal correction:** standing in front of a goal, the sensor sees the goal's back wall instead of the field wall; in the ±12 cm band of the goal edge the values are blended, `AtGoal` flags the correction, there `certainty = 0.5`
-- **Certainty** = plausibility × age factor (falls linearly to 0 after 1000 ms); values: 1.00 pair matches / 0.60 only one sensor / 0.30 contradiction / 0 unusable
+- **Goal correction:** standing in front of a goal, the sensor sees the goal's back wall instead of the field wall; the correction is folded into the `goalOffset` of the Y measurements, `AtGoal` flags it
+- **Output filtering:** deviations beyond `FUS_GATE_SIGMA` = 3σ are ignored (gate); stably deviating values beyond 300/1500 ms reset the position (reacquisition); radar corrections are applied `FUS_RADAR_LATENCY_MS` = 30 ms back into the filter history
+- **Validity:** σ ≤ `FUS_VALID_SIGMA` (5) → axis valid; σ > `FUS_LOST_SIGMA` (40) → `Position = −1` (lost); `Certainty = 1/(1 + 0.3·max(σx, σy))`
 
-The certainty value is the language in which the Teensy is told how much to trust the position — the tactics decide between path driving and blind ball runs based on it.
+All parameters (`FUS_*` in `params.h`) and filter details: [Sensor libraries](sensors.md#where-the-sensor-data-ends-up-position-fusion-on-the-esp32).
 
 All parameters and details: [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/systemlib/systemlib.md) in the esp32_code repo (sections *Position aus den Radarwerten*, *Tore*, *Certainty*, German).
 
 ## SwitchBoard, buzzer, switch
 
-- `SW_Bits` in the `DataSync` is filled on the ESP32: it reads the SwitchBoard expanders (`SW_EXP` IC1/IC2, addresses 0x26/0x27) and packs the switch states as bits. The Teensy evaluates them — the start logic hangs on a single data field.
+- `SW_Bits` in the `DataSync` **can** be filled on the ESP32: `readSwitchboard()` reads the SwitchBoard expanders (IC1/IC2, addresses 0x26/0x27, throttle `SW_READ_PERIOD_MS`, guard `gSW`, failure counter up to `SW_FAIL_LIMIT`) and packs the bytes as `swByte | btnByte<<8 | valid<<16`. **However, this is disabled by default** (`SYS_EN_SWITCHBOARD = 0` on the ESP, `SYS_SWITCHBOARD_ON_ESP = 0` on the Teensy) — by default the Teensy reads the SwitchBoard itself over `Wire1`. Details: [Sensor libraries](sensors.md#switches-buttons-startrcj-switchboard-fancybtn).
 - **Buzzer (pin 2):** beep after successful initialization; more tones are possible via `AmazingMusic`.
 - **Switch (pin 3):** direct input on the XIAO.
 
