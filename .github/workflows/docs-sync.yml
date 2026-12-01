@@ -27,5 +27,5 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
           COPILOT_ASSIGN_TOKEN: ${{ secrets.COPILOT_ASSIGN_TOKEN }}
           DOCS_LANGUAGE: en
-          SYNC_GATE_HOURS: "47"
+          SYNC_GATE_HOURS: "23"
         run: python .github/scripts/docs_sync_prepare.py
