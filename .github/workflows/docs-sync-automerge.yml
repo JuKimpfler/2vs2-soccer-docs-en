@@ -1,0 +1,59 @@
+name: Docs-Sync Automerge
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: docs-sync-automerge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fertige [docs-sync]-PRs mergen und State advanced
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --json number,title,isDraft,headRefName \
+            --jq '.[] | select(.headRefName | startswith("copilot/")) | select(.title | startswith("[docs-sync]")) | "\(.number)|\(.isDraft)"')
+          if [ -z "$prs" ]; then
+            echo "Keine offenen docs-sync PRs."
+            exit 0
+          fi
+          while IFS="|" read -r number draft; do
+            [ -z "$number" ] && continue
+            if [ "$draft" = "true" ]; then
+              last=$(gh pr view "$number" --repo "$GITHUB_REPOSITORY" --json commits --jq '.commits[-1].committedDate')
+              age=$(( $(date +%s) - $(date -d "$last" +%s) ))
+              if [ "$age" -lt 1800 ]; then
+                echo "PR #$number ist noch im Entwurf (letzter Commit vor ${age}s) - der Agent arbeitet vermutlich noch."
+                continue
+              fi
+              echo "PR #$number ist seit ${age}s unveraendert - markiere als bereit."
+              gh pr ready "$number" --repo "$GITHUB_REPOSITORY"
+            fi
+            echo "Merge PR #$number ..."
+            if ! gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch; then
+              echo "WARNUNG: Merge von PR #$number fehlgeschlagen - naechster Lauf versucht es erneut."
+              continue
+            fi
+            echo "State nach Merge von PR #$number advanced ..."
+            if ! PR_NUMBER="$number" python .github/scripts/docs_sync_advance_state.py; then
+              echo "WARNUNG: State-Advance fuer PR #$number fehlgeschlagen."
+            fi
+          done <<< "$prs"
