@@ -69,3 +69,5 @@ nav:
     - sensors/fusion.md
     - sensors/sensorguard.md
   - ESP32 Code: esp32-code.md
+  - GitLab docs:
+    - 'gitlab/teensy_code/*.md'
