@@ -1,30 +1,27 @@
 # 2vs2 Soccer Robot
 
-Documentation of the **2vs2 LWL soccer robot** of RoboterAG Markdorf (Bodensee Koalas).
+Documentation of the **2vs2 LWL soccer robot** of RoboterAG Markdorf (Bodensee Koalas, season 2027).
 
-We compete in RoboCup in the **Soccer 2v2 Lightweight** league.
+We compete in RoboCupJunior in the **Soccer 2v2 Lightweight** league. These docs describe only the two code repositories from the GitLab group `koalas/2vs2_soccer`:
 
-## System overview
-
-The robot consists of two computers connected via SPI:
-
-| Computer | Purpose | Code |
+| Computer | Repo | Role (per code) |
 |---|---|---|
-| **Teensy 4.0** | Sensor fusion (particle filter + EKF), 100 Hz control, sensors | [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) |
-| **ESP32-S3** | Pathfinding, tactics, multithreading (FreeRTOS, dual core) | [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) |
+| **Teensy 4.0** | [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) | IR ring, lines, drives (ESCON), kicker/dribbler, A* tactics, PDS telemetry |
+| **ESP32-S3** | [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) | Position from 4x XM125 radar + BNO055, SensorGuard, ESP-NOW link to the partner robot |
 
-Key topics in these docs:
+## Chapters
 
-- [Architecture](architecture.md) — overall design and data exchange
-- [Teensy Code](teensy-code.md) — modules and program layout
-- [ESP32 Code](esp32-code.md) — modules and program layout
-- [Sensor Fusion & Navigation](sensorfusion.md) — particle filter, EKF, SPI protocol
-- [Pathfinding](pathfinding.md) — A* library on a weighted field map
-- [GitLab Project Overview](gitlab-projects.md) — all related repositories
+- [Architecture](architecture.md) — the real data paths: Teensy ↔ ESP32 (serial, `DataSync`) and ESP32 ↔ ESP32 (ESP-NOW)
+- [Teensy Code](teensy-code.md) — tactics program, `systemlib`, PlatformIO configuration
+- [ESP32 Code](esp32-code.md) — `Main.cpp`, position from radar, `esp_link`
 
-## Source of truth
+## Key sources inside the code
 
-All code repositories live on the self-hosted GitLab instance at [git.markdorf-robotics.de](https://git.markdorf-robotics.de). These docs describe the state of the `master` branches.
+Both repos document themselves to a large extent — these docs link directly into them:
+
+- [`lib/systemlib/systemlib.md`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) — main library (hardware abstraction), instances, controllers, position calculation
+- [`lib/systemlib/Bewegungsfunktionen.md`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — driving/movement API (German)
+- [`lib/README`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — library conventions
 
 !!! note "Work in progress"
-    These docs are being built up step by step. Chapters that still need work are marked with placeholders.
+    These docs are being built up step by step. All statements come directly from the code of the two repos (state of branch `master`).
