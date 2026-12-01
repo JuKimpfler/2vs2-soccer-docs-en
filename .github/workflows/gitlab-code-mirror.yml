@@ -1,4 +1,4 @@
-name: GitLab-Docs-Mirror
+name: GitLab-Code-Mirror
 
 on:
   schedule:
@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: gitlab-docs-mirror
+  group: gitlab-code-mirror
   cancel-in-progress: false
 
 jobs:
@@ -20,18 +20,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: docs/-Ordner aus GitLab-master spiegeln
+      - name: Code aus GitLab-master spiegeln und Download-Archive bauen
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-        run: python .github/scripts/gitlab_docs_mirror.py
+        run: python .github/scripts/gitlab_code_mirror.py
       - name: Aenderungen committen und pushen
         run: |
-          if [ -z "$(git status --porcelain -- docs/gitlab)" ]; then
+          if [ -z "$(git status --porcelain -- code docs/downloads)" ]; then
             echo "Keine Aenderungen am Mirror."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add docs/gitlab
-          git commit -m "GitLab-Docs-Mirror: docs/ aus master gespiegelt"
+          git add code docs/downloads
+          git commit -m "GitLab-Code-Mirror: master nach code/ gespiegelt, Download-Archive aktualisiert"
           git push origin HEAD:main
