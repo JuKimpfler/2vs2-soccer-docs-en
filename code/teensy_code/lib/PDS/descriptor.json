@@ -1,0 +1,1019 @@
+{
+  "meta": {
+    "pds": "2.2",
+    "wire": 2,
+    "channels": 200,
+    "used": 32,
+    "build": "Nov 12 2026 21:12:14",
+    "rate": 100,
+    "fw": "v0.0.1 (Build Nov 12 2026 21:12:15)"
+  },
+  "channels": {
+    "0": "Timer",
+    "1": "Akku_V",
+    "2": "Akku_I",
+    "3": "Motor_V",
+    "4": "Motor_I",
+    "5": "Heading",
+    "6": "Orbit_Dir",
+    "7": "BNO_Nullpunkt",
+    "8": "Ball_Winkel",
+    "9": "Zykluszeit",
+    "10": "Zykluszeit_us",
+    "11": "Ball_Dist",
+    "12": "Radar_Vo",
+    "13": "Radar_Li",
+    "14": "Radar_Hi",
+    "15": "Radar_Re",
+    "16": "Pos_X",
+    "17": "Pos_Y",
+    "18": "Pos_Guete",
+    "19": "Pos_AmTor",
+    "20": "Motor_VL",
+    "21": "Motor_VR",
+    "22": "Motor_HL",
+    "23": "Motor_HR",
+    "24": "Motor_DR",
+    "25": "System_Status_25",
+    "26": "Zyklus_zu_lang",
+    "27": "Sensoren_aus",
+    "28": "Start",
+    "29": "Sensoren_aus_ESP",
+    "30": "System_Status_30",
+    "31": "System_Status_31",
+    "35": "Line_01",
+    "36": "Line_02",
+    "37": "Line_03",
+    "38": "Line_04",
+    "39": "Line_05",
+    "40": "Line_06",
+    "41": "Line_07",
+    "42": "Line_08",
+    "43": "Line_09",
+    "44": "Line_10",
+    "45": "Line_11",
+    "46": "Line_12",
+    "47": "Line_13",
+    "48": "Line_14",
+    "49": "Line_15",
+    "50": "Line_16",
+    "51": "Line_17",
+    "52": "Line_18",
+    "53": "Line_19",
+    "54": "Line_20",
+    "55": "Line_21",
+    "56": "Line_22",
+    "57": "Line_23",
+    "58": "Line_24",
+    "59": "Line_25",
+    "60": "Line_26",
+    "61": "Line_27",
+    "62": "Line_28",
+    "63": "Line_29",
+    "64": "Line_30",
+    "65": "Line_31",
+    "66": "Line_32",
+    "67": "Line_33",
+    "68": "Line_34",
+    "69": "Line_35",
+    "70": "Line_36",
+    "71": "Line_37",
+    "72": "Line_38",
+    "73": "Line_39",
+    "74": "Line_40",
+    "75": "Line_41",
+    "76": "Line_42",
+    "77": "Line_43",
+    "78": "Line_44",
+    "79": "Line_45",
+    "80": "Line_46",
+    "81": "Line_47",
+    "82": "Line_48",
+    "85": "IR_01",
+    "86": "IR_02",
+    "87": "IR_03",
+    "88": "IR_04",
+    "89": "IR_05",
+    "90": "IR_06",
+    "91": "IR_07",
+    "92": "IR_08",
+    "93": "IR_09",
+    "94": "IR_10",
+    "95": "IR_11",
+    "96": "IR_12",
+    "97": "IR_13",
+    "98": "IR_14",
+    "99": "IR_15",
+    "100": "IR_16",
+    "101": "Switch_1",
+    "102": "Switch_2",
+    "103": "Switch_3",
+    "104": "Switch_4",
+    "105": "Switch_5",
+    "106": "START",
+    "107": "RCJ",
+    "108": "RCJ_OFF",
+    "109": "RCJ_OK",
+    "110": "Button_1",
+    "111": "Button_2",
+    "112": "Button_3",
+    "113": "Button_4",
+    "114": "Button_5"
+  },
+  "units": {
+    "0": "s",
+    "1": "V",
+    "2": "mA",
+    "3": "V",
+    "4": "mA",
+    "5": "deg",
+    "6": "deg",
+    "7": "deg",
+    "8": "°",
+    "9": "ms",
+    "10": "us",
+    "12": "Counts",
+    "13": "Counts",
+    "14": "Counts",
+    "15": "Counts",
+    "16": "cm",
+    "17": "cm",
+    "20": "%",
+    "21": "%",
+    "22": "%",
+    "23": "%",
+    "24": "%"
+  },
+  "param_slow_floats": {
+    "0": "PID_P",
+    "1": "PID_D",
+    "2": "Multi"
+  },
+  "param_slow_bools": {
+    "0": "Zielpunkt_anfahren",
+    "1": "BNO_kalibrieren",
+    "2": "Radar_setzen"
+  },
+  "param_fast_floats": {
+    "0": "Fahrt_Y",
+    "1": "Fahrt_X"
+  },
+  "param_cfg": {
+    "slow_floats": [
+      {
+        "i": 0,
+        "n": "PID_P",
+        "w": "slider",
+        "min": 0,
+        "max": 10,
+        "step": 0.05,
+        "def": 2.5,
+        "g": "Regler"
+      },
+      {
+        "i": 1,
+        "n": "PID_D",
+        "w": "slider",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "def": 0.2,
+        "g": "Regler"
+      },
+      {
+        "i": 2,
+        "n": "Multi",
+        "w": "slider",
+        "min": 0,
+        "max": 5,
+        "step": 0.01,
+        "def": 0.8,
+        "g": "Regler"
+      }
+    ],
+    "slow_bools": [
+      {
+        "i": 0,
+        "n": "Zielpunkt_anfahren",
+        "w": "button",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "def": 0,
+        "g": "Fahren",
+        "m": true
+      },
+      {
+        "i": 1,
+        "n": "BNO_kalibrieren",
+        "w": "button",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "def": 0,
+        "g": "Kalibrierung",
+        "m": true
+      },
+      {
+        "i": 2,
+        "n": "Radar_setzen",
+        "w": "button",
+        "min": 0,
+        "max": 1,
+        "step": 1,
+        "def": 0,
+        "g": "Kalibrierung",
+        "m": true
+      }
+    ],
+    "fast_floats": [
+      {
+        "i": 0,
+        "n": "Fahrt_Y",
+        "w": "slider",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "def": 0,
+        "g": "Fahren"
+      },
+      {
+        "i": 1,
+        "n": "Fahrt_X",
+        "w": "slider",
+        "min": -100,
+        "max": 100,
+        "step": 1,
+        "def": 0,
+        "g": "Fahren"
+      }
+    ],
+    "joysticks": [
+      {
+        "n": "Fahrtrichtung",
+        "s": "fast",
+        "x": 1,
+        "y": 0,
+        "xr": [
+          -100,
+          100
+        ],
+        "yr": [
+          -100,
+          100
+        ],
+        "c": true
+      }
+    ]
+  },
+  "overlays": [
+    {
+      "group": 1,
+      "type": "text",
+      "label": "Heading",
+      "channel": 5,
+      "x_pct": 46,
+      "y_pct": 16
+    },
+    {
+      "group": 1,
+      "type": "text",
+      "label": "Akku V",
+      "channel": 1,
+      "x_pct": 46,
+      "y_pct": 82
+    },
+    {
+      "group": 1,
+      "type": "text",
+      "label": "Pos X",
+      "channel": 16,
+      "x_pct": 8,
+      "y_pct": 18
+    },
+    {
+      "group": 1,
+      "type": "text",
+      "label": "Pos Y",
+      "channel": 17,
+      "x_pct": 8,
+      "y_pct": 23
+    },
+    {
+      "group": 1,
+      "type": "text",
+      "label": "Pos Guete",
+      "channel": 18,
+      "x_pct": 8,
+      "y_pct": 28
+    },
+    {
+      "group": 1,
+      "type": "gauge",
+      "label": "Akku-Spannung",
+      "channel": 1,
+      "min": 0,
+      "max": 16.8
+    },
+    {
+      "group": 1,
+      "type": "rotation",
+      "label": "Motor VL",
+      "channel": 20,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "group": 1,
+      "type": "rotation",
+      "label": "Motor VR",
+      "channel": 21,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "group": 1,
+      "type": "rotation",
+      "label": "Motor HL",
+      "channel": 22,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "group": 1,
+      "type": "rotation",
+      "label": "Motor HR",
+      "channel": 23,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "group": 1,
+      "type": "rotation",
+      "label": "Motor DR",
+      "channel": 24,
+      "min": 0,
+      "max": 100
+    },
+    {
+      "group": 1,
+      "type": "table",
+      "label": "Mainboard / System",
+      "extra": "0-31"
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR01",
+      "channel": 85,
+      "x_pct": 58.2,
+      "y_pct": 8.8
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR02",
+      "channel": 86,
+      "x_pct": 73.3,
+      "y_pct": 15.1
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR03",
+      "channel": 87,
+      "x_pct": 84.9,
+      "y_pct": 26.7
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR04",
+      "channel": 88,
+      "x_pct": 91.2,
+      "y_pct": 41.8
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR05",
+      "channel": 89,
+      "x_pct": 91.2,
+      "y_pct": 58.2
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR06",
+      "channel": 90,
+      "x_pct": 84.9,
+      "y_pct": 73.3
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR07",
+      "channel": 91,
+      "x_pct": 73.3,
+      "y_pct": 84.9
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR08",
+      "channel": 92,
+      "x_pct": 58.2,
+      "y_pct": 91.2
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR09",
+      "channel": 93,
+      "x_pct": 41.8,
+      "y_pct": 91.2
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR10",
+      "channel": 94,
+      "x_pct": 26.7,
+      "y_pct": 84.9
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR11",
+      "channel": 95,
+      "x_pct": 15.1,
+      "y_pct": 73.3
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR12",
+      "channel": 96,
+      "x_pct": 8.8,
+      "y_pct": 58.2
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR13",
+      "channel": 97,
+      "x_pct": 8.8,
+      "y_pct": 41.8
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR14",
+      "channel": 98,
+      "x_pct": 15.1,
+      "y_pct": 26.7
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR15",
+      "channel": 99,
+      "x_pct": 26.7,
+      "y_pct": 15.1
+    },
+    {
+      "group": 2,
+      "type": "text",
+      "label": "IR16",
+      "channel": 100,
+      "x_pct": 41.8,
+      "y_pct": 8.8
+    },
+    {
+      "group": 2,
+      "type": "table",
+      "label": "16 IR-Sensoren",
+      "extra": "85-100"
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L01",
+      "channel": 35,
+      "x_pct": 50,
+      "y_pct": 8
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L02",
+      "channel": 36,
+      "x_pct": 55.3,
+      "y_pct": 8.3
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L03",
+      "channel": 37,
+      "x_pct": 60.4,
+      "y_pct": 9.3
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L04",
+      "channel": 38,
+      "x_pct": 65.5,
+      "y_pct": 10.9
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L05",
+      "channel": 39,
+      "x_pct": 70.2,
+      "y_pct": 13.2
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L06",
+      "channel": 40,
+      "x_pct": 74.7,
+      "y_pct": 16
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L07",
+      "channel": 41,
+      "x_pct": 78.8,
+      "y_pct": 19.4
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L08",
+      "channel": 42,
+      "x_pct": 82.4,
+      "y_pct": 23.2
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L09",
+      "channel": 43,
+      "x_pct": 85.5,
+      "y_pct": 27.5
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L10",
+      "channel": 44,
+      "x_pct": 88,
+      "y_pct": 32.1
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L11",
+      "channel": 45,
+      "x_pct": 89.9,
+      "y_pct": 37
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L12",
+      "channel": 46,
+      "x_pct": 91.3,
+      "y_pct": 42.1
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L13",
+      "channel": 47,
+      "x_pct": 91.9,
+      "y_pct": 47.4
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L14",
+      "channel": 48,
+      "x_pct": 91.9,
+      "y_pct": 52.6
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L15",
+      "channel": 49,
+      "x_pct": 91.3,
+      "y_pct": 57.9
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L16",
+      "channel": 50,
+      "x_pct": 89.9,
+      "y_pct": 63
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L17",
+      "channel": 51,
+      "x_pct": 88,
+      "y_pct": 67.9
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L18",
+      "channel": 52,
+      "x_pct": 85.5,
+      "y_pct": 72.5
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L19",
+      "channel": 53,
+      "x_pct": 82.4,
+      "y_pct": 76.8
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L20",
+      "channel": 54,
+      "x_pct": 78.8,
+      "y_pct": 80.6
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L21",
+      "channel": 55,
+      "x_pct": 74.7,
+      "y_pct": 84
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L22",
+      "channel": 56,
+      "x_pct": 70.2,
+      "y_pct": 86.8
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L23",
+      "channel": 57,
+      "x_pct": 65.5,
+      "y_pct": 89.1
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L24",
+      "channel": 58,
+      "x_pct": 60.4,
+      "y_pct": 90.7
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L25",
+      "channel": 59,
+      "x_pct": 55.3,
+      "y_pct": 91.7
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L26",
+      "channel": 60,
+      "x_pct": 50,
+      "y_pct": 92
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L27",
+      "channel": 61,
+      "x_pct": 44.7,
+      "y_pct": 91.7
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L28",
+      "channel": 62,
+      "x_pct": 39.6,
+      "y_pct": 90.7
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L29",
+      "channel": 63,
+      "x_pct": 34.5,
+      "y_pct": 89.1
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L30",
+      "channel": 64,
+      "x_pct": 29.8,
+      "y_pct": 86.8
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L31",
+      "channel": 65,
+      "x_pct": 25.3,
+      "y_pct": 84
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L32",
+      "channel": 66,
+      "x_pct": 21.2,
+      "y_pct": 80.6
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L33",
+      "channel": 67,
+      "x_pct": 17.6,
+      "y_pct": 76.8
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L34",
+      "channel": 68,
+      "x_pct": 14.5,
+      "y_pct": 72.5
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L35",
+      "channel": 69,
+      "x_pct": 12,
+      "y_pct": 67.9
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L36",
+      "channel": 70,
+      "x_pct": 10.1,
+      "y_pct": 63
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L37",
+      "channel": 71,
+      "x_pct": 8.7,
+      "y_pct": 57.9
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L38",
+      "channel": 72,
+      "x_pct": 8.1,
+      "y_pct": 52.6
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L39",
+      "channel": 73,
+      "x_pct": 8.1,
+      "y_pct": 47.4
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L40",
+      "channel": 74,
+      "x_pct": 8.7,
+      "y_pct": 42.1
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L41",
+      "channel": 75,
+      "x_pct": 10.1,
+      "y_pct": 37
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L42",
+      "channel": 76,
+      "x_pct": 12,
+      "y_pct": 32.1
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L43",
+      "channel": 77,
+      "x_pct": 14.5,
+      "y_pct": 27.5
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L44",
+      "channel": 78,
+      "x_pct": 17.6,
+      "y_pct": 23.2
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L45",
+      "channel": 79,
+      "x_pct": 21.2,
+      "y_pct": 19.4
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L46",
+      "channel": 80,
+      "x_pct": 25.3,
+      "y_pct": 16
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L47",
+      "channel": 81,
+      "x_pct": 29.8,
+      "y_pct": 13.2
+    },
+    {
+      "group": 3,
+      "type": "text",
+      "label": "L48",
+      "channel": 82,
+      "x_pct": 34.5,
+      "y_pct": 10.9
+    },
+    {
+      "group": 3,
+      "type": "table",
+      "label": "Linien-Sensoren",
+      "extra": "35-84"
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "SW1",
+      "channel": 101,
+      "x_pct": 65,
+      "y_pct": 49
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "SW2",
+      "channel": 102,
+      "x_pct": 73,
+      "y_pct": 49
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "SW3",
+      "channel": 103,
+      "x_pct": 81,
+      "y_pct": 49
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "SW4",
+      "channel": 104,
+      "x_pct": 89,
+      "y_pct": 49
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "SW5",
+      "channel": 105,
+      "x_pct": 97,
+      "y_pct": 49
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "BTN1",
+      "channel": 110,
+      "x_pct": 39,
+      "y_pct": 31
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "BTN2",
+      "channel": 111,
+      "x_pct": 49,
+      "y_pct": 31
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "BTN3",
+      "channel": 112,
+      "x_pct": 59,
+      "y_pct": 31
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "BTN4",
+      "channel": 113,
+      "x_pct": 69,
+      "y_pct": 31
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "BTN5",
+      "channel": 114,
+      "x_pct": 79,
+      "y_pct": 31
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "START",
+      "channel": 106,
+      "x_pct": 43,
+      "y_pct": 17
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "RCJ",
+      "channel": 107,
+      "x_pct": 43,
+      "y_pct": 74
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "RCJ OFF",
+      "channel": 108,
+      "x_pct": 13,
+      "y_pct": 17
+    },
+    {
+      "group": 4,
+      "type": "text",
+      "label": "RCJ OK",
+      "channel": 109,
+      "x_pct": 13,
+      "y_pct": 74
+    },
+    {
+      "group": 4,
+      "type": "table",
+      "label": "Schalter und Taster",
+      "extra": "101-114"
+    },
+    {
+      "group": 5,
+      "type": "bodies",
+      "label": "Roboterposition",
+      "extra": "field_x_cm=182;field_y_cm=243;goal_width_cm=45;goal_depth_cm=10;show_image=1;body1_label=Roboter;body1_color=#4ec9b0;body1_diameter=18;body1_channel_x=16;body1_channel_y=17;body1_channel_angle=5;body2_label=Ball;body2_color=#f0c060;body2_diameter=7"
+    }
+  ],
+  "settings": {
+    "battery.enabled": true,
+    "battery.channel": 1,
+    "battery.warn_below": 14,
+    "battery.critical_below": 13.6
+  }
+}

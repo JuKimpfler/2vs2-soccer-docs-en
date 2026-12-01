@@ -1,0 +1,59 @@
+# ============================================================
+#  CI-Pipeline für das ESP32-Projekt (PlatformIO)
+# ============================================================
+
+stages:
+  - build
+  - check
+
+variables:
+  # PlatformIO legt seine Toolchains normalerweise unter ~/.platformio ab.
+  # GitLab kann aber nur Pfade innerhalb des Projektverzeichnisses cachen,
+  # deshalb wird der Core-Dir hierher umgebogen.
+  PLATFORMIO_CORE_DIR: "$CI_PROJECT_DIR/.platformio"
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+  GIT_DEPTH: "10"
+
+# Keine doppelten Pipelines: bei offenem Merge Request nur die MR-Pipeline.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+default:
+  image: python:3.12-bookworm
+  cache:
+    key: platformio-cache
+    paths:
+      - .platformio/
+      - .cache/pip/
+  before_script:
+    - pip install --upgrade platformio
+    - pio --version
+
+# ------------------------------------------------------------
+#  Firmware für beide Boards bauen
+# ------------------------------------------------------------
+build:firmware:
+  stage: build
+  script:
+    - pio run -e seeed_xiao_esp32c3 -e seeed_xiao_esp32s3
+  artifacts:
+    name: "firmware-$CI_COMMIT_REF_SLUG-$CI_COMMIT_SHORT_SHA"
+    paths:
+      - .pio/build/*/firmware.bin
+      - .pio/build/*/firmware.elf
+    expire_in: 2 weeks
+
+# ------------------------------------------------------------
+#  Statische Code-Analyse (cppcheck)
+#  Blockiert die Pipeline nicht, dient nur als Hinweisgeber.
+# ------------------------------------------------------------
+check:static-analysis:
+  stage: check
+  script:
+    - pio check -e seeed_xiao_esp32c3 --skip-packages --fail-on-defect high
+  allow_failure: true

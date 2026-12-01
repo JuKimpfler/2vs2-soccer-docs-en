@@ -1,0 +1,12 @@
+{
+  "name": "pathfinding",
+  "version": "2.0.0",
+  "description": "A*-Pathfinder (zeitscheibenfaehig) mit Gewichtskarte",
+  "build": {
+    "srcFilter": [
+      "+<*>",
+      "-<weights-firstTest.cpp>",
+      "-<weights-scndTest.cpp>"
+    ]
+  }
+}

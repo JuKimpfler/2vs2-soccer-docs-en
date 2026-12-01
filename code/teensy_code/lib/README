@@ -1,0 +1,10 @@
+Hauptlib: system
+-> Zugriff auf alle Sensorwerte und auf alle Aktuatoren
+-> Parameter in Include
+
+Sublibs:
+-> exakt 2 Dateien: .h und .cpp
+-> eindeutige funktions namen
+-> give und set Funktionen
+
+
