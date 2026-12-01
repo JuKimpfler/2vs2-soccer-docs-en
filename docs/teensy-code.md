@@ -206,7 +206,7 @@ Additional custom targets for build + BT upload on Node1/Node2/both appear in th
 
 - `delay(debugTimeout)` is set to 0 in the init (`setDebugTimeout(0)`) — nothing blocks in game operation; adjustable for tests via `setDebugTimeout()`.
 - `readUS()` commented out → all `giveUS_*()` return 0.
-- IR raw-data output disabled via `#if false`; the distance conversion exists (`xAusY`/LUT), see [Sensor libraries](sensors/teensy.md#ir-ring-libirir_ringh).
+- IR raw-data output disabled via `#if false`; the distance conversion exists (`xAusY`/LUT), see [Sensor libraries](sensors/ir-ring.md).
 - Controllers are created with `new` and never freed.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` are never evaluated; the dribbler is not driven in `updateMotors()`.
 - `src/Test-Controller.cpp` does not compile in this state (calls non-existent functions).

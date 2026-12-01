@@ -52,7 +52,17 @@ nav:
     - teensy-tactics.md
   - Sensors:
     - sensors/index.md
-    - sensors/teensy.md
-    - sensors/esp32.md
+    - sensors/ir-ring.md
+    - sensors/adc.md
+    - sensors/line-detector.md
+    - sensors/io-expander.md
+    - sensors/buttons.md
+    - sensors/ina219.md
+    - sensors/srf08.md
+    - sensors/cam.md
+    - sensors/pmw3389.md
+    - sensors/bno055.md
+    - sensors/radar.md
     - sensors/fusion.md
+    - sensors/sensorguard.md
   - ESP32 Code: esp32-code.md

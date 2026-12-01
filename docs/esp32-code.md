@@ -101,7 +101,7 @@ Interesting aspects of this structure:
   - `isCon` = connection to the sensor is up,
   - `Time` = timestamp of the measurement (basis for the age/certainty decay).
 - **Sensor order:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x54), `RadarHi = 2` (0x53), `RadarLi = 3` (0x52) — front/right/back/left.
-- A detailed sub-chapter on the XM125 driver and the radar wiring: [Sensor libraries](sensors/esp32.md#radararray-xm125-libradararray-libxm125-on-the-esp32).
+- A detailed sub-chapter on the XM125 driver and the radar wiring: [Sensor libraries](sensors/radar.md).
 
 ## Position determination (systemlib on the ESP32)
 
@@ -124,7 +124,7 @@ All parameters and details: [lib/systemlib/systemlib.md](https://git.markdorf-ro
 
 ## SwitchBoard, buzzer, switch
 
-- `SW_Bits` in the `DataSync` **can** be filled on the ESP32: `readSwitchboard()` reads the SwitchBoard expanders (IC1/IC2, addresses 0x26/0x27, throttle `SW_READ_PERIOD_MS`, guard `gSW`, failure counter up to `SW_FAIL_LIMIT`) and packs the bytes as `swByte | btnByte<<8 | valid<<16`. **However, this is disabled by default** (`SYS_EN_SWITCHBOARD = 0` on the ESP, `SYS_SWITCHBOARD_ON_ESP = 0` on the Teensy) — by default the Teensy reads the SwitchBoard itself over `Wire1`. Details: [Sensor libraries](sensors/teensy.md#switches-buttons-startrcj-switchboard-fancybtn).
+- `SW_Bits` in the `DataSync` **can** be filled on the ESP32: `readSwitchboard()` reads the SwitchBoard expanders (IC1/IC2, addresses 0x26/0x27, throttle `SW_READ_PERIOD_MS`, guard `gSW`, failure counter up to `SW_FAIL_LIMIT`) and packs the bytes as `swByte | btnByte<<8 | valid<<16`. **However, this is disabled by default** (`SYS_EN_SWITCHBOARD = 0` on the ESP, `SYS_SWITCHBOARD_ON_ESP = 0` on the Teensy) — by default the Teensy reads the SwitchBoard itself over `Wire1`. Details: [Sensor libraries](sensors/buttons.md).
 - **Buzzer (pin 2):** beep after successful initialization; more tones are possible via `AmazingMusic`.
 - **Switch (pin 3):** direct input on the XIAO.
 
