@@ -16,6 +16,7 @@ GITLAB_PROJECTS = {
     "esp32_code": {"path": "koalas/2vs2_soccer/esp32_code", "ref": "master"},
 }
 GITHUB_API = "https://api.github.com"
+DOCS_BRANCH = "main"
 STATE_PATH = Path(".doc-sync/state.json")
 LABEL = "docs-sync"
 GATE_HOURS = float(__import__("os").environ.get("SYNC_GATE_HOURS", "47"))
@@ -86,6 +87,11 @@ def load_state():
     if STATE_PATH.exists():
         return json.loads(STATE_PATH.read_text(encoding="utf-8"))
     return {"last_synced_at": {}, "last_synced_shas": {}, "last_attempt_at": None}
+
+
+def save_state(state):
+    STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def parse_ts(value):
@@ -176,6 +182,7 @@ def main():
     if total_new == 0:
         print("Keine neuen Commits in beiden GitLab-Projekten.")
         state["last_attempt_at"] = now.isoformat()
+        save_state(state)
         commit_state("[docs-sync] state update (keine neuen Commits)")
         return
 
@@ -229,14 +236,24 @@ def main():
     for chunk in chunks[1:]:
         http_json(f"{GITHUB_API}/repos/{repo}/issues/{issue['number']}/comments", token=gh_token, method="POST", payload={"body": chunk})
 
+    assign_token = os.environ.get("COPILOT_ASSIGN_TOKEN", "") or gh_token
+    assign_payload = {
+        "assignees": ["copilot-swe-agent[bot]"],
+        "agent_assignment": {"target_repo": repo, "base_branch": DOCS_BRANCH, "custom_instructions": "", "custom_agent": "", "model": ""},
+    }
     try:
-        http_json(f"{GITHUB_API}/repos/{repo}/issues/{issue['number']}/assignees", token=gh_token, method="POST", payload={"assignees": ["copilot"]})
-        print("Copilot als Assignee gesetzt.")
-    except urllib.error.HTTPError as err:
-        print(f"WARNUNG: Copilot konnte nicht automatisch zugewiesen werden (HTTP {err.code}). Bitte den Issue manuell Copilot zuweisen.", file=sys.stderr)
-        http_json(f"{GITHUB_API}/repos/{repo}/issues/{issue['number']}/comments", token=gh_token, method="POST", payload={"body": "Warnung: Copilot konnte nicht automatisch zugewiesen werden. Bitte diesen Issue manuell Copilot zuweisen."})
+        result = http_json(f"{GITHUB_API}/repos/{repo}/issues/{issue['number']}/assignees", token=assign_token, method="POST", payload=assign_payload)
+        assigned = [a.get("login", "") for a in (result or {}).get("assignees", [])]
+        if any("copilot" in login.lower() for login in assigned):
+            print(f"Copilot zugewiesen: {assigned}")
+        else:
+            raise RuntimeError(f"Zuweisung bestätigt nicht den Copilot-Bot (assignees={assigned})")
+    except (urllib.error.HTTPError, RuntimeError) as err:
+        print(f"WARNUNG: Copilot konnte nicht automatisch zugewiesen werden ({err}). Bitte den Issue manuell Copilot zuweisen.", file=sys.stderr)
+        http_json(f"{GITHUB_API}/repos/{repo}/issues/{issue['number']}/comments", token=gh_token, method="POST", payload={"body": "⚠️ Copilot konnte nicht automatisch zugewiesen werden. Bitte diesen Issue manuell dem Assignee „Copilot“ zuweisen, damit der Agent startet."})
 
     state["last_attempt_at"] = now.isoformat()
+    save_state(state)
     commit_state(f"[docs-sync] prepare run {now.strftime('%Y-%m-%d %H:%M')} UTC")
 
 
@@ -244,6 +261,10 @@ def commit_state(message):
     subprocess.run(["git", "config", "user.name", "github-actions[bot]"], check=True)
     subprocess.run(["git", "config", "user.email", "github-actions[bot]@users.noreply.github.com"], check=True)
     subprocess.run(["git", "add", str(STATE_PATH)], check=True)
+    diff = subprocess.run(["git", "status", "--porcelain", "--", str(STATE_PATH)], capture_output=True, text=True, check=True).stdout.strip()
+    if not diff:
+        print("State unverändert - kein Commit nötig.")
+        return
     subprocess.run(["git", "commit", "-m", message], check=True)
     subprocess.run(["git", "push", "origin", "HEAD"], check=True)
 
