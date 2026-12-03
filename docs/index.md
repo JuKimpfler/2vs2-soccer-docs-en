@@ -51,9 +51,9 @@ We compete in RoboCupJunior in the **Soccer 2v2 Lightweight** league. These docs
 
 ## Key sources inside the code
 
-Both repos document themselves to a large extent — these docs link directly into them:
+Both repos include useful documentation and code references — these docs link directly into them:
 
-- [`lib/systemlib/systemlib.md`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) — main library (hardware abstraction), instances, controllers, position calculation (German)
+- [`lib/systemlib/systemlib.h`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) and [`systemlib.cpp`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.cpp) — main library interface and implementation
 - [`lib/systemlib/Bewegungsfunktionen.md`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — driving/movement API (German)
 - [`lib/README`](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — library conventions
 

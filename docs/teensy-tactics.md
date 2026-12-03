@@ -239,7 +239,7 @@ With `cfg.TACTIC_DEBUG = 1` the program prints position, ball values, state and 
 
 ---
 
-## 14. Related systemlib documentation
+## 14. Related systemlib resources
 
 - Movement API and A*: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) (German)
-- Systemlib overview: [systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) (German)
+- Systemlib interface and implementation: [systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) and [systemlib.cpp](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.cpp)
