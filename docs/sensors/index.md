@@ -130,7 +130,7 @@ Decoder addresses 0–5 enable line ADCs 1–6, address 6 the flow mouse, addres
 
 ## Buses and addresses (ESP32-S3)
 
-- `Wire` (`I2C_BNO`, with `I2C_BUS_HZ 1000000` = 1 MHz — the BNO055 datasheet actually recommends 400 kHz, see `Zykluszeit_Analyse.md` in the repo): **BNO055** (0x28) and the four **XM125** radar sensors (0x52–0x55)
+- `Wire` (`I2C_BNO`, with `I2C_BUS_HZ 1000000` = 1 MHz — the BNO055 datasheet actually recommends 400 kHz): **BNO055** (0x28) and the four **XM125** radar sensors (0x52–0x55)
 - The **SwitchBoard** (0x26/0x27) hangs on the same bus as radar and BNO — the ESP32 *can* read it (`readSwitchboard()`), but has it disabled by default (see [Switches & buttons](buttons.md))
 - Serial `DataSync` link to the Teensy (see [Architecture](../architecture.md))
 

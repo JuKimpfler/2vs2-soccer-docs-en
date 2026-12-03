@@ -61,9 +61,9 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 
 `systemlib` is the **only library the main program needs to include**. It creates all sensor and actuator instances, initializes them, reads them cyclically and exposes the values through `give*()`/`set*()` functions. The tactics work exclusively against this interface, not against the drivers.
 
-The extensive documentation lives in the repo itself:
+The systemlib interface and implementation are available in the repo:
 
-- [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.md) — instances, configuration, controllers, `readSensors()` flow, radar, position, MotorData, API, known issues (German)
+- [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) and [lib/systemlib/systemlib.cpp](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.cpp) (source)
 - [lib/systemlib/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — complete driving API (German)
 - [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — library conventions
 
