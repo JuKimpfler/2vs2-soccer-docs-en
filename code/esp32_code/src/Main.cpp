@@ -66,6 +66,17 @@ void loop() {
 
     sys.datasync.Cycle_time = cycle;
 
+    /*Serial.print("RadarVo : ");
+    Serial.println(sys.giveRadar(RadarVo).DistRaw);
+    Serial.print("RadarRe : ");
+    Serial.println(sys.giveRadar(RadarRe).DistRaw);
+    Serial.print("RadarLi : ");
+    Serial.println(sys.giveRadar(RadarLi).DistRaw);
+    Serial.print("RadarHi : ");
+    Serial.println(sys.giveRadar(RadarHi).DistRaw);*/
+
+    //delay(10);
+
     cycle = cycle_tim;
     sys.guards.endCycle((uint32_t)cycle); // bei Zyklus > CYCLE_WARN_US: Verursacher unter den Sensoren abschalten
 

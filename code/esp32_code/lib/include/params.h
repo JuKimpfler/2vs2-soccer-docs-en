@@ -50,7 +50,7 @@
 
 
 static constexpr uint8_t RADAR_NUM_SENSORS = 4;
-static constexpr uint8_t RADAR_SENSOR_ADDRS[RADAR_NUM_SENSORS] = {0x55,0x54,0x53,0x52};
+static constexpr uint8_t RADAR_SENSOR_ADDRS[RADAR_NUM_SENSORS] = {0x55,0x57,0x52,0x54}; // 55 57 52 54
 static constexpr int8_t  RADAR_WAKE_PIN = -1;
 static constexpr int8_t  RADAR_INT_PIN  = -1;
 

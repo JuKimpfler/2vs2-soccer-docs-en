@@ -10,7 +10,7 @@
  *
  *  Ablauf
  *  ------
- *   1. Ballanfahrt   Ball weit weg  -> A*-Pathfinding (moveToPointAvoid) zu einem Punkt
+ *   1. Ballanfahrt   Ball weit weg  -> A*-Pathfinding (movePath) zu einem Punkt
  *                                      HINTER dem Ball, der Ball ist dabei Hindernis.
  *                    Ball nah       -> Umkreisen/Aufnehmen direkt nach IR-Winkel
  *                                      (funktioniert auch ganz ohne Position).
@@ -541,7 +541,7 @@ static void pathTo(float x, float y, bool avoidBall)
 
     pathActive = true;
     lastDriveDir = dirOf(dx, dy);
-    sys.moveToPointAvoid((uint16_t)pathTx, (uint16_t)pathTy, SPattern_Constant, pathSpeed, pathSpeed, (int16_t)lroundf(headingSet));
+    sys.movePath((uint16_t)pathTx, (uint16_t)pathTy, SPattern_Constant, pathSpeed, pathSpeed, (int16_t)lroundf(headingSet));
 }
 
 static void stopDrive()

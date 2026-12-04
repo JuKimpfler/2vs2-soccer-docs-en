@@ -3,8 +3,8 @@
 Kleine 2D-Simulation, um die Logik der Sketche `test/claudeTactic_*.cpp` ohne Roboter zu prüfen.
 Der Sketch wird unverändert für den PC übersetzt und fährt in einer simulierten Welt.
 
-**Was echt ist:** der Sketch selbst, `moveToPoint` / Punkt-Array / `moveToPointAvoid` (werden beim
-Bauen aus `lib/systemlib/systemlib.cpp` herausgezogen), der A*-Pathfinder mit `weights.cpp`, `Utils`.
+**Was echt ist:** der Sketch selbst, die komplette Bewegungs-Library `lib/Move` (`moveToPoint`,
+Punkt-Array, `movePath` mit A*-Pfadplanung), der A*-Pathfinder mit `weights.cpp`, `Utils`.
 
 **Was nachgebildet ist:** alles andere. Roboter und Ball sind Kreise, der Roboter folgt den Radbefehlen
 mit einer Verzögerung (100 % = 150 cm/s), der Heading-Regler ist ein einfacher PD-Regler, IR-Winkel
@@ -15,7 +15,6 @@ Simulation so gesetzt, wie die Sketche sie annehmen; ein falsches Vorzeichen am 
 ## Voraussetzungen
 
 - Windows, Visual Studio 2022 mit C++ (für `cl`). Anderer Pfad: Umgebungsvariable `VCVARS` auf `vcvars64.bat` setzen.
-- Python im PATH.
 
 ## Benutzen
 
@@ -69,7 +68,6 @@ Die Verlaufsausgabe braucht im Sketch eine globale `const char *stateName`.
 | `sim_main.cpp` | Welt, Sensoren, Szenarien |
 | `systemlib.h` | Ersatz für die echte `systemlib.h`, nur die von den Sketchen benutzte API |
 | `Arduino.h`, `elapsedMillis.h` | Ersatz für den Arduino-Kern |
-| `extract_move.py` | zieht den Bewegungscode aus der Library (läuft bei jedem Bauen) |
 | `build.bat`, `run.ps1` | Bauen und Starten |
 
 Benutzt ein Sketch eine weitere `systemlib`-Funktion, muss sie in `systemlib.h` hier ergänzt werden.

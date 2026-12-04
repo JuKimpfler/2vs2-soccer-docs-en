@@ -4,11 +4,10 @@
 #include "enum.h"
 #include "params.h"
 #include <Utils.h>
+#include <Move.h>
 
 struct MotorData { uint8_t ID; float Speed; bool Dir; bool Enable; bool Break; uint16_t Current; float Speed_real; bool Dir_real; float Speed_diff; bool is_running; };
 struct PositionData { float X; float Y; float Certainty; bool XValid; bool YValid; bool AtGoal; };
-struct ArrayPoint { uint16_t X; uint16_t Y; int16_t Andrehwinkel; uint8_t SpeedPattern; uint8_t MaxSpeed; uint8_t MinSpeed; uint16_t HoldMs; uint8_t PassCm; };
-enum ArrayState : uint8_t { ArrayIdle = 0, ArrayRunning, ArrayPaused, ArrayFinished };
 enum fancyBTNStatusCode { NOT_PRESSED = 0, NEW_PRESSED = 1, PRESSED = 2, NEW_RELEASED = 3, fancy_CLICKED = 4, fancy_DOUBLE_CLICK = 5, fancy_LONG_PRESS = 6 };
 
 class systemlib
@@ -24,6 +23,8 @@ public:
     bool startFlag = true, startSwitchFlag = true;
     bool SWI[5] = {false};
     uint8_t btn[5] = {0};
+
+    Move move; ///< echte Bewegungs-Library (lib/Move), Hooks in initialize()
 
     void initialize();
     void readSensors();
@@ -54,7 +55,7 @@ public:
     uint8_t giveArrayIndex(void) const;
     uint8_t giveArrayCount(void) const;
     void setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY);
-    void moveToPointAvoid(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel);
+    void movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel);
     void resetPathPlan(void);
     bool givePathFound(void) const;
     uint8_t givePathWaypoints(void) const;

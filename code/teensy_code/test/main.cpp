@@ -64,7 +64,7 @@ void BALLANFAHRT()
 
   sys.setPathObstacles((int16_t)lroundf(bx), (int16_t)lroundf(by), rx, ry);
 
-  sys.moveToPointAvoid(fieldCm(bx, POS_FIELD_X_CM), fieldCm(by - BEHIND_BALL, POS_FIELD_Y_CM),
+  sys.movePath(fieldCm(bx, POS_FIELD_X_CM), fieldCm(by - BEHIND_BALL, POS_FIELD_Y_CM),
                        SPattern_LateBrake, maxSpeed, minSpeed, ballAngle); // Ball anfahren
 }
 

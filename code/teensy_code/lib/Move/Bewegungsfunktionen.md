@@ -1,7 +1,7 @@
-# Bewegungsfunktionen (`systemlib`)
+# Bewegungsfunktionen (`Move`)
 
 Dokumentation aller Funktionen, mit denen der Roboter zu Punkten, über Routen und um Hindernisse herum fährt.
-Alle Funktionen sind Teil der Klasse `systemlib` und werden **zyklisch** aufgerufen (jeden Programmdurchlauf).
+Alle Funktionen sind Teil der Klasse `Move` (lib/Move) und werden **zyklisch** aufgerufen (jeden Programmdurchlauf).
 
 **Inhalt**
 
@@ -11,7 +11,7 @@ Alle Funktionen sind Teil der Klasse `systemlib` und werden **zyklisch** aufgeru
 4. [`moveToPoint` mit Speed-Pattern](#4-movetopoint-mit-speed-pattern)
 5. [Speed-Pattern](#5-speed-pattern)
 6. [Punkt-Array (Routen)](#6-punkt-array-routen)
-7. [Pfadplanung (`moveToPointAvoid`)](#7-pfadplanung-movetopointavoid)
+7. [Pfadplanung (`movePath`)](#7-pfadplanung-movepath)
 8. [Parameter in `params.h`](#8-parameter-in-paramsh)
 9. [Beispiele](#9-beispiele)
 10. [Fehlersuche](#10-fehlersuche)
@@ -24,7 +24,7 @@ Alle Funktionen sind Teil der Klasse `systemlib` und werden **zyklisch** aufgeru
 Die Funktionen bauen aufeinander auf. Jede höhere Schicht benutzt die darunterliegende:
 
 ```
-moveToPointAvoid()      Pfadplanung: A* um Ball und Partner herum
+movePath()              Pfadplanung: A* um Ball und Partner herum
         │  erzeugt Wegpunkte
         ▼
 Punkt-Array             setPointArray / startArray / updateArray ...
@@ -40,7 +40,7 @@ setOmniWheelDir()       Richtung + Speed + Drehung → 4 Motoren
 |---|---|
 | `moveToPoint` | Ein Ziel, freie Bahn |
 | Punkt-Array | Feste Route aus mehreren Punkten (Eckenfahrt, Aufstellung, Patrouille) |
-| `moveToPointAvoid` | Ein Ziel, aber Ball oder Partner können im Weg sein |
+| `movePath` | Ein Ziel, aber Ball oder Partner können im Weg sein |
 
 Die Position kommt aus `calculatePosition()` (Odometrie + Radar, siehe Kalibrier-Checkliste).
 
@@ -249,7 +249,7 @@ Nach dem letzten Punkt: `ArrayFinished`, bei `loop = true` stattdessen weiter be
 
 ---
 
-## 7. Pfadplanung (`moveToPointAvoid`)
+## 7. Pfadplanung (`movePath`)
 
 Fährt zu einem Ziel und weicht dabei Ball und Partner aus. Der A*-Pathfinder (`lib/pathfinder`) plant auf einem Raster von 90 × 120 Zellen (eine Zelle ≈ 2 cm), die Gewichte stehen in `weights.cpp` (255 = gesperrt).
 
@@ -257,7 +257,7 @@ Fährt zu einem Ziel und weicht dabei Ball und Partner aus. Der A*-Pathfinder (`
 
 ```cpp
 void setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY);
-void moveToPointAvoid(uint16_t X, uint16_t Y,
+void movePath(uint16_t X, uint16_t Y,
                       uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed,
                       int16_t Andrehwinkel);
 void resetPathPlan();
@@ -268,8 +268,8 @@ uint32_t givePathTimeUs();     // Rechenzeit der letzten Planung [µs]
 
 | Funktion | Zweck |
 |---|---|
-| `setPathObstacles(...)` | Hindernisse in cm setzen, **−1 = kein Hindernis**. Ball = Ball, Roboter = Partner (oder Gegner). Zyklisch aufrufbar, vor `moveToPointAvoid()` |
-| `moveToPointAvoid(...)` | Parameter wie bei `moveToPoint`. **Jeden Zyklus aufrufen** |
+| `setPathObstacles(...)` | Hindernisse in cm setzen, **−1 = kein Hindernis**. Ball = Ball, Roboter = Partner (oder Gegner). Zyklisch aufrufbar, vor `movePath()` |
+| `movePath(...)` | Parameter wie bei `moveToPoint`. **Jeden Zyklus aufrufen** |
 | `resetPathPlan()` | Verwirft Planung, Punkt-Array und Fahrprofil. **Beim Wechsel in einen anderen Modus aufrufen** |
 
 ### Ablauf
@@ -306,7 +306,7 @@ Scheitert auch das, gilt `PF_FALLBACK_DIRECT`: `1` = geradeaus per `moveToPoint(
 1. `lib/pathfinder/` aus dem Pathfinding-Projekt nach `lib/` kopieren.
 2. `weights.cpp` nach `src/` legen. Aus `include/` wird nichts kompiliert. Nicht zusätzlich per `#include` einbinden.
 3. Die Compiler-Flags `-O2` und `build_type = release` übernehmen.
-4. Ohne Bibliothek baut das Projekt trotzdem, `moveToPointAvoid()` fährt dann geradeaus. Mit `-DPF_AVAILABLE=1` oder `-DPF_AVAILABLE=0` in den `build_flags` kann man es erzwingen.
+4. Ohne Bibliothek baut das Projekt trotzdem, `movePath()` fährt dann geradeaus. Mit `-DPF_AVAILABLE=1` oder `-DPF_AVAILABLE=0` in den `build_flags` kann man es erzwingen.
 
 ### Rechenzeit
 
@@ -323,14 +323,14 @@ Bei 600 MHz mit etwa dem 1,5-Fachen rechnen. Scheitert der erste Versuch, kann e
 
 ### Hinweise
 
-- **Solange `moveToPointAvoid()` benutzt wird, gehört ihm das Punkt-Array.** Nicht gleichzeitig eigene Routen setzen.
+- **Solange `movePath()` benutzt wird, gehört ihm das Punkt-Array.** Nicht gleichzeitig eigene Routen setzen.
 - Die Ballposition in cm wird erst verfügbar, wenn aus der IR-Messung eine Position berechnet wird. Bis dahin `−1` übergeben.
 
 ---
 
 ## 8. Parameter in `params.h`
 
-Alle Werte sind optional, die Defaults stehen in `systemlib.cpp` (außer den `SPattern_*`-Nummern).
+Alle Werte sind optional, die Defaults stehen in `Move.cpp` (außer den `SPattern_*`-Nummern).
 
 | Define | Default | Bedeutung |
 |---|---|---|
@@ -407,7 +407,7 @@ Robot.updateArray();
 ```cpp
 // jeden Zyklus
 Robot.setPathObstacles(ballX, ballY, partnerX, partnerY);   // -1, wenn unbekannt
-Robot.moveToPointAvoid(120, 180, SPattern_Trapezoid, 80, 25, 0);
+Robot.movePath(120, 180, SPattern_Trapezoid, 80, 25, 0);
 ```
 
 ### Moduswechsel
@@ -440,7 +440,7 @@ Robot.startArray();
 | Array schaltet nicht weiter | Winkel liegt außerhalb `ARRAY_HEADING_TOL_DEG` (Heading-Regler läuft? `updateHeadingController()`), oder Zielkreis nicht erreicht (Hindernis, Wand). Zum Test Toleranz auf 0 setzen |
 | Array läuft nach dem Ende nicht neu | Gewollt. `startArray(true)` oder `loop = true` |
 | Array fährt gar nicht | Zustand ist `ArrayIdle`: `startArray()` fehlt. `updateArray()` nicht vergessen |
-| `moveToPointAvoid` fährt immer geradeaus | `PF_AVAILABLE` ist 0 (Bibliothek nicht gefunden), oder `givePathFound()` ist `false` (kein Weg, Fallback aktiv) |
+| `movePath` fährt immer geradeaus | `PF_AVAILABLE` ist 0 (Bibliothek nicht gefunden), oder `givePathFound()` ist `false` (kein Weg, Fallback aktiv) |
 | Ruckeln alle 300 ms | Neuplanung dauert zu lange: `givePathTimeUs()` prüfen, `PF_REPLAN_MS` erhöhen, Ball/Partner-Position glätten |
 | Anlauf zu träge / zu ruppig | `MOVE_MAX_ACCEL_PCT_S` anpassen (0 = keine Begrenzung) |
 

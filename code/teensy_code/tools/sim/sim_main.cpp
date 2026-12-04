@@ -220,6 +220,25 @@ static void stepWorld()
 void systemlib::initialize()
 {
     MoDataVL.ID = MotorVL_ID; MoDataVR.ID = MotorVR_ID; MoDataHL.ID = MotorHL_ID; MoDataHR.ID = MotorHR_ID; MoDataDR.ID = MotorDR_ID;
+
+    // Hardware-Anbindung der Move-Library (lib/Move): Position, Heading, Raeder
+    move.hooks.position = [this](float &x, float &y) -> bool
+    {
+        x = Position.X;
+        y = Position.Y;
+        return Position.XValid && Position.YValid;
+    };
+    move.hooks.heading = [this]() -> float
+    { return BNO_OrbitDir; };
+    move.hooks.setHeadingRad = [this](float rad)
+    { setHeading(rad); };
+    move.hooks.headingOutput = [this]() -> float
+    { return giveHeadingController(); };
+    move.hooks.setWheel = [this](uint8_t wheel, int8_t speed, bool enable, bool brake)
+    {
+        const uint8_t ids[4] = {MoDataVL.ID, MoDataVR.ID, MoDataHL.ID, MoDataHR.ID};
+        setMotorData(ids[wheel & 3], speed, enable, brake);
+    };
 }
 
 void systemlib::setMotorData(uint8_t ID, int8_t Speed, bool Enable, bool Break)
@@ -230,6 +249,57 @@ void systemlib::setMotorData(uint8_t ID, int8_t Speed, bool Enable, bool Break)
     m->Enable = Enable;
     m->Break = Break;
 }
+
+// Bewegung: duenne Wrapper auf die echte Library lib/Move
+void systemlib::setOmniWheelVek(float vx, float vy, float omega) { move.setOmniWheelVek(vx, vy, omega); }
+
+void systemlib::setOmniWheelDir(float directionDeg, uint8_t speedPercent, float omega) { move.setOmniWheelDir(directionDeg, speedPercent, omega); }
+
+void systemlib::moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel) { move.moveDir(Dir, Speed, Andrehwinkel); }
+
+void systemlib::moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel) { move.moveToPoint(X, Y, Speed, Andrehwinkel); }
+
+void systemlib::moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel) { move.moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel); }
+
+void systemlib::resetMoveProfile(void) { move.resetMoveProfile(); }
+
+bool systemlib::giveMoveArrived(void) const { return move.giveMoveArrived(); }
+
+float systemlib::giveMoveProgress(void) const { return move.giveMoveProgress(); }
+
+bool systemlib::setPointArray(const ArrayPoint *points, uint8_t count, bool loop) { return move.setPointArray(points, count, loop); }
+
+bool systemlib::addPointToArray(uint16_t X, uint16_t Y, int16_t Andrehwinkel, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, uint16_t HoldMs) { return move.addPointToArray(X, Y, Andrehwinkel, SpeedPattern, MaxSpeed, MinSpeed, HoldMs); }
+
+bool systemlib::addPointToArray(const ArrayPoint &point) { return move.addPointToArray(point); }
+
+void systemlib::resetArray(void) { move.resetArray(); }
+
+void systemlib::startArray(bool restart) { move.startArray(restart); }
+
+void systemlib::pauseArray(void) { move.pauseArray(); }
+
+void systemlib::resumeArray(void) { move.resumeArray(); }
+
+void systemlib::updateArray(void) { move.updateArray(); }
+
+ArrayState systemlib::giveArrayState(void) const { return move.giveArrayState(); }
+
+uint8_t systemlib::giveArrayIndex(void) const { return move.giveArrayIndex(); }
+
+uint8_t systemlib::giveArrayCount(void) const { return move.giveArrayCount(); }
+
+void systemlib::setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY) { move.setPathObstacles(ballX, ballY, robotX, robotY); }
+
+void systemlib::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel) { move.movePath(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel); }
+
+void systemlib::resetPathPlan(void) { move.resetPathPlan(); }
+
+bool systemlib::givePathFound(void) const { return move.givePathFound(); }
+
+uint8_t systemlib::givePathWaypoints(void) const { return move.givePathWaypoints(); }
+
+uint32_t systemlib::givePathTimeUs(void) const { return move.givePathTimeUs(); }
 
 void systemlib::readSensors()
 {

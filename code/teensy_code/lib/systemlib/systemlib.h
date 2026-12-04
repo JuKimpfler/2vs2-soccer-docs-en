@@ -1,6 +1,8 @@
 #pragma once
 #include <Arduino.h>
 
+#include <Move.h>
+
 #include "enum.h"
 #include "params.h"
 #include <Utils.h>
@@ -52,26 +54,6 @@ struct PositionData {
 struct RobotVelocity {
     float vx_field; // cm/s
     float vy_field; // cm/s
-};
-
-/// Ein Zielpunkt der Punkt-Liste, siehe systemlib::setPointArray().
-struct ArrayPoint {
-    uint16_t X;            ///< Ziel X [cm]
-    uint16_t Y;            ///< Ziel Y [cm]
-    int16_t  Andrehwinkel; ///< Soll-Heading [Grad]
-    uint8_t  SpeedPattern; ///< SPattern_* aus params.h
-    uint8_t  MaxSpeed;     ///< Speed [%] bei Pattern-Wert 1
-    uint8_t  MinSpeed;     ///< Speed [%] bei Pattern-Wert 0
-    uint16_t HoldMs;       ///< Wartezeit nach Erreichen des Punkts [ms]
-    uint8_t  PassCm;       ///< >0: Durchfahrpunkt, gilt ab diesem Abstand [cm] als erreicht (kein Halt); 0 = anhalten
-};
-
-/// Zustand der Punkt-Liste, siehe systemlib::updateArray().
-enum ArrayState : uint8_t {
-    ArrayIdle = 0,  ///< nicht gestartet / leer
-    ArrayRunning,   ///< faehrt die Punkte ab
-    ArrayPaused,    ///< angehalten, Fortschritt bleibt
-    ArrayFinished   ///< letzter Punkt erreicht
 };
 
 class systemlib
@@ -151,6 +133,7 @@ private:
     /* -------------- Sensor Funktion -------------- */
     void readIR(void);
     void readExpanders(void);
+    Move move;                 ///< Bewegungs-Library (lib/Move), Hooks in initialize()
     void updateBallPath(void); ///< A*-Pfadlaenge zum Ball -> ballPathCm
     float ballPathCm = -1.0f;  ///< Pfadlaenge Roboter -> Ball [cm], -1 = unbekannt
     void updateTeamBall(void); ///< eigener Ball, sonst Partnerball -> TeamBall_Position
@@ -267,7 +250,7 @@ public:
 
     /* -------------- Pfadplanung (A*) -------------- */
     void setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY); ///< Hindernisse [cm], -1 = keins
-    void moveToPointAvoid(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel);
+    void movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel); ///< wie moveToPoint(), aber um Ball/Partner herum
     void resetPathPlan(void);                                                       ///< Planung, Punkt-Array und Fahrprofil verwerfen
     bool givePathFound(void) const;                                                 ///< A* hat einen Weg gefunden
     uint8_t givePathWaypoints(void) const;                                          ///< Anzahl Wegpunkte der Route

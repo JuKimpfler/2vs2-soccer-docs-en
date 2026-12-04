@@ -1,4 +1,3 @@
 obj/
 *.exe
 *.obj
-sim_move_extract.cpp
