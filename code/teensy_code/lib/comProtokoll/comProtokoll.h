@@ -8,12 +8,20 @@ class DataSync {
 public:
   void begin();
   void update();
+  // Link zwischendurch bedienen (empfangen + Warteschlange abarbeiten), ohne die Variablen
+  // neu abzutasten. Billig und blockiert nicht: in langen Abschnitten des Zyklus aufrufen,
+  // damit der RX-Puffer nicht volllaeuft und der Heartbeat puenktlich bleibt.
+  void poll();
   bool isConnected();
 
   // Diagnose
   uint32_t rxBytes();
   uint32_t rxOk();
   uint32_t rxBad();
+  uint32_t rxPeak();         // Hoechststand des RX-Puffers in Byte (nahe Puffergroesse = Ueberlast)
+  uint32_t txStalled();      // TX-Puffer war voll, Paket wurde zurueckgestellt
+  uint32_t txNoBudget();     // Sendebudget erschoepft, Rest wartet auf den naechsten Aufruf
+  uint8_t  txQueued();       // Werte, die gerade auf einen Sendeplatz warten
   uint32_t uartErrors();     // UART-Fehlerflags (Overrun/Framing/Noise), vom Treiber nie geloescht
   uint32_t uartOverruns();   // davon Overruns (Empfaenger ist danach gesperrt, bis das Flag geloescht wird)
 
@@ -54,4 +62,6 @@ public:
   float BatteryVoltage2; // V, Akkuspannung des anderen Roboters
   float BallPath2 = -1.0f; // cm, Pfadlaenge des anderen Roboters zum Ball, -1 = unbekannt (auch: noch nie empfangen)
 
+private:
+  void clearUartErrors();
 };

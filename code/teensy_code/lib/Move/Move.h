@@ -15,6 +15,7 @@ struct ArrayPoint {
     uint8_t  MinSpeed;     ///< Speed [%] bei Pattern-Wert 0
     uint16_t HoldMs;       ///< Wartezeit nach Erreichen des Punkts [ms]
     uint8_t  PassCm;       ///< >0: Durchfahrpunkt, gilt ab diesem Abstand [cm] als erreicht (kein Halt); 0 = anhalten
+    bool     Slow;         ///< true = Drehung mit dem langsamen Heading-Profil, false = Instant (wie bisher)
 };
 
 /// Zustand der Punkt-Liste, siehe Move::updateArray().
@@ -35,7 +36,7 @@ struct MoveHooks
     /// Feldposition [cm]. Liefert X/Y (auch -1 = verloren) und true, wenn beide gueltig sind.
     std::function<bool(float &, float &)> position;
     std::function<float()> heading;            ///< aktueller Heading [Grad], +-180 (BNO)
-    std::function<void(float)> setHeadingRad;  ///< Soll-Heading [rad] an den Heading-Regler
+    std::function<void(float, bool)> setHeadingRad; ///< Soll-Heading [rad] an den Heading-Regler; true = langsames Dreh-Profil
     std::function<float()> headingOutput;      ///< Heading-Reglerausgang, -1 .. 1
     /// Radbefehl: wheel 0..3 = VL, VR, HL, HR; Speed -100..100 [%], Vorzeichen = Richtung.
     std::function<void(uint8_t wheel, int8_t Speed, bool Enable, bool Break)> setWheel;
@@ -56,11 +57,11 @@ public:
     /* -------------- Grundfunktionen -------------- */
     void setOmniWheelVek(float vx, float vy, float omega);                        ///< Geschwindigkeitsvektor im Roboter-Frame
     void setOmniWheelDir(float directionDeg, uint8_t speedPercent, float omega);  ///< Feldrichtung + Speed + Drehung
-    void moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel);                 ///< Richtung fahren, Wandnaehe bremst auf 5 %
+    void moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel, bool Slow = false); ///< Richtung fahren, Wandnaehe bremst auf 5 %; Slow = langsames Dreh-Profil
 
     /* -------------- moveToPoint mit Speed-Pattern -------------- */
-    void moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel); ///< alte Variante: Speed nimmt mit dem Abstand ab
-    void moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel);
+    void moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel, bool Slow = false); ///< alte Variante: Speed nimmt mit dem Abstand ab
+    void moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow = false);
     void resetMoveProfile(void);         ///< naechster moveToPoint()-Aufruf startet das Speed-Pattern von vorn
     bool giveMoveArrived(void) const;    ///< true = Ziel von moveToPoint() erreicht (Zielkreis)
     float giveMoveProgress(void) const;  ///< Fortschritt 0..1 des aktuellen Speed-Patterns
@@ -82,7 +83,7 @@ public:
 
     /* -------------- Pfadplanung (A*) -------------- */
     void setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY); ///< Hindernisse [cm], -1 = keins
-    void movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel); ///< wie moveToPoint(), aber um Ball/Partner herum
+    void movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow = false); ///< wie moveToPoint(), aber um Ball/Partner herum
     void resetPathPlan(void);                                                       ///< Planung, Punkt-Array und Fahrprofil verwerfen
     bool givePathFound(void) const;                                                 ///< A* hat einen Weg gefunden
     uint8_t givePathWaypoints(void) const;                                          ///< Anzahl Wegpunkte der Route

@@ -55,9 +55,14 @@ void systemlib::readSensors(void)
         calibBNO();
     }
 
+    // Nach jedem langen Abschnitt den Link bedienen: der Teensy sendet weiter, waehrend
+    // I2C laeuft. Ohne das laeuft bei langsamem Zyklus der RX-Puffer des ESP voll.
     readBNO();
+    datasync.poll();
     readSwitchboard();
+    datasync.poll();
     Radar.update();
+    datasync.poll();
 
     float motorRpm[4] = { datasync.Motor_SpeedVL, datasync.Motor_SpeedVR, datasync.Motor_SpeedHL, datasync.Motor_SpeedHR };
     static float lastHeadingOdo = BNO_OrbitDir;

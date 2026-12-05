@@ -83,7 +83,7 @@ Diese Funktionen gab es schon, die neuen bauen darauf auf.
 ```cpp
 void moveToPoint(uint16_t X, uint16_t Y,
                  uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed,
-                 int16_t Andrehwinkel);
+                 int16_t Andrehwinkel, bool Slow = false);
 ```
 
 Fährt zum Punkt (X, Y) und dreht dabei auf `Andrehwinkel`. **Jeden Zyklus aufrufen.**
@@ -95,6 +95,7 @@ Fährt zum Punkt (X, Y) und dreht dabei auf `Andrehwinkel`. **Jeden Zyklus aufru
 | `MaxSpeed` | Speed in % bei Pattern-Wert 1 (max. 100) |
 | `MinSpeed` | Speed in % bei Pattern-Wert 0 (Mindestfahrt, wird auf `MaxSpeed` begrenzt) |
 | `Andrehwinkel` | Soll-Heading in Grad, wird die ganze Fahrt über geregelt |
+| `Slow` | optional, Default `false` = Instant (wie bisher). `true` = langsames Dreh-Profil für die ruhige Drehung in der Ecke zum Tor: Heading-Regler mit weniger Bandbreite und Stellrate (Werte in `systemlib::setupHeadingController()`, per Build-Flag `HEADING_SLOW_WC` / `HEADING_SLOW_WO` / `HEADING_SLOW_KP` / `HEADING_SLOW_RATE` überschreibbar) |
 
 ### Wie der Speed berechnet wird
 
@@ -184,6 +185,7 @@ struct ArrayPoint {
     uint8_t  MinSpeed;     // % bei Pattern-Wert 0
     uint16_t HoldMs;       // Wartezeit nach Erreichen [ms]
     uint8_t  PassCm;       // >0: Durchfahrpunkt (kein Halt), 0 = anhalten
+    bool     Slow;         // true = langsames Dreh-Profil (Instant = wie bisher)
 };
 
 enum ArrayState : uint8_t { ArrayIdle, ArrayRunning, ArrayPaused, ArrayFinished };
@@ -259,7 +261,7 @@ Fährt zu einem Ziel und weicht dabei Ball und Partner aus. Der A*-Pathfinder (`
 void setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY);
 void movePath(uint16_t X, uint16_t Y,
                       uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed,
-                      int16_t Andrehwinkel);
+                      int16_t Andrehwinkel, bool Slow = false);
 void resetPathPlan();
 bool     givePathFound();      // A* hat einen Weg gefunden
 uint8_t  givePathWaypoints();  // Anzahl Wegpunkte der Route

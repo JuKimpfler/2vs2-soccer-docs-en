@@ -8,12 +8,20 @@ class DataSync {
 public:
   void begin();
   void update();
+  // Link zwischendurch bedienen (empfangen + Warteschlange abarbeiten), ohne die Variablen
+  // neu abzutasten. Billig und blockiert nicht: in langen Abschnitten (I2C-Sensoren, Funk)
+  // aufrufen, damit der RX-Puffer nicht volllaeuft und der Heartbeat puenktlich bleibt.
+  void poll();
   bool isConnected();
 
   // Diagnose
   uint32_t rxBytes();
   uint32_t rxOk();
   uint32_t rxBad();
+  uint32_t rxPeak();      // Hoechststand des RX-Puffers in Byte (naehe Puffergroesse = Ueberlast)
+  uint32_t txStalled();   // TX-Puffer war voll, Paket wurde zurueckgestellt
+  uint32_t txNoBudget();  // Sendebudget erschoepft, Rest wartet auf den naechsten Aufruf
+  uint8_t  txQueued();    // Werte, die gerade auf einen Sendeplatz warten
 
 
   int32_t Cycle_time;

@@ -102,9 +102,12 @@ private:
     bool startSwitch = false;
 
     bool _useADRC = false;
+    bool _headingSlow = false;   ///< true: Heading-Regler auf dem langsamen Dreh-Profil (Ecke -> Tor)
     float _OrbitHeading = 0;
     float ADRC_Out = 0;
     float PID_Out = 0;
+    float ADRC_Slow_Out = 0;
+    float PID_Slow_Out = 0;
 
     uint32_t millisKick = 0;
 
@@ -188,6 +191,8 @@ public:
 
     ADRCConfig cfgA;
     PIDConfig cfgP;
+    ADRCConfig cfgASlow; ///< Dreh-Profil "Slow", in setupHeadingController() aus cfgA abgeleitet
+    PIDConfig cfgPSlow;  ///< Dreh-Profil "Slow", in setupHeadingController() aus cfgP abgeleitet
 
     float Energy; // energie verbrauch in Wh seit letztem reset
     bool Energy_reset=false;
@@ -225,10 +230,10 @@ public:
     /* -------------- Aktors -------------- */
     void setMotorData(MotorData Data);
     MotorData giveMotorData(uint8_t ID);
-    void setupHeadingController(bool useADRC = false);
+    void setupHeadingController(bool useADRC = true); ///< ADRC ist Default (PID: setupHeadingController(false))
     void resetHeadingController(void);
-    void moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed,int16_t Andrehwinkel);
-    void moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel);
+    void moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed,int16_t Andrehwinkel, bool Slow = false);
+    void moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow = false);
     void resetMoveProfile(void);             ///< naechster moveToPoint()-Aufruf startet das Speed-Pattern von vorn
     bool giveMoveArrived(void) const;        ///< true = Ziel von moveToPoint() erreicht (Zielkreis)
     float giveMoveProgress(void) const;      ///< Fortschritt 0..1 des aktuellen Speed-Patterns
@@ -250,12 +255,12 @@ public:
 
     /* -------------- Pfadplanung (A*) -------------- */
     void setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY); ///< Hindernisse [cm], -1 = keins
-    void movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel); ///< wie moveToPoint(), aber um Ball/Partner herum
+    void movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow = false); ///< wie moveToPoint(), aber um Ball/Partner herum
     void resetPathPlan(void);                                                       ///< Planung, Punkt-Array und Fahrprofil verwerfen
     bool givePathFound(void) const;                                                 ///< A* hat einen Weg gefunden
     uint8_t givePathWaypoints(void) const;                                          ///< Anzahl Wegpunkte der Route
     uint32_t givePathTimeUs(void) const;                                            ///< Rechenzeit der letzten Planung [us]
-    void moveDir(int16_t Dir,uint8_t Speed,float Andrehwinkel);
+    void moveDir(int16_t Dir,uint8_t Speed,float Andrehwinkel, bool Slow = false);
     void setMotorData(uint8_t ID, uint8_t Speed, bool Dir, bool Enable, bool Break);
     void setMotorData(uint8_t ID, int8_t Speed, bool Enable, bool Break);
     void setOmniWheelVek(float vx, float vy, float omega);
@@ -334,6 +339,6 @@ public:
 
     /* -------------- set -------------- */
     void setDebugTimeout(uint16_t timeout_ms) { debugTimeout = timeout_ms; }
-    void setHeading(float Heading);
+    void setHeading(float Heading, bool Slow = false);
     void setHeadingControllerConfig(void);
 };

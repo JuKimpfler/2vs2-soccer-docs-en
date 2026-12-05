@@ -28,7 +28,7 @@ namespace
 
 /* -------------- Grundfunktion: ein Ziel, Speed nimmt mit dem Abstand ab -------------- */
 
-void Move::moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel)
+void Move::moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel, bool Slow)
 {
     float posX = -1.0f, posY = -1.0f;
     hooks.position(posX, posY);
@@ -44,7 +44,7 @@ void Move::moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwink
         Speed = 0;
     }
 
-    hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD);
+    hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD, Slow);
     setOmniWheelDir(Util.AMap(atan2f(-dx, dy) * (180.0f / PI)), Speed, hooks.headingOutput() * 100);
 }
 
@@ -165,13 +165,13 @@ float Move::giveMoveProgress(void) const { return mv.progress; }
  * nach MOVE_ARRIVE_HYST_CM mit MinSpeed zurueck. Status: giveMoveArrived().
  * Der Speed darf hoechstens mit MOVE_MAX_ACCEL_PCT_S ansteigen (weicher Anlauf, Bremsen nie begrenzt).
  */
-void Move::moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel)
+void Move::moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow)
 {
     float posX = -1.0f, posY = -1.0f;
     hooks.position(posX, posY);
 
     // Heading wird immer geregelt, auch wenn der Roboter steht
-    hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD);
+    hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD, Slow);
     const float omega = hooks.headingOutput() * 100;
 
     if (MaxSpeed > 100)
@@ -304,7 +304,7 @@ namespace
 
     bool samePoint(const ArrayPoint &a, const ArrayPoint &b)
     {
-        return a.X == b.X && a.Y == b.Y && a.Andrehwinkel == b.Andrehwinkel && a.SpeedPattern == b.SpeedPattern && a.MaxSpeed == b.MaxSpeed && a.MinSpeed == b.MinSpeed && a.HoldMs == b.HoldMs && a.PassCm == b.PassCm;
+        return a.X == b.X && a.Y == b.Y && a.Andrehwinkel == b.Andrehwinkel && a.SpeedPattern == b.SpeedPattern && a.MaxSpeed == b.MaxSpeed && a.MinSpeed == b.MinSpeed && a.HoldMs == b.HoldMs && a.PassCm == b.PassCm && a.Slow == b.Slow;
     }
 }
 
@@ -369,6 +369,7 @@ bool Move::addPointToArray(uint16_t X, uint16_t Y, int16_t Andrehwinkel, uint8_t
     p.MinSpeed = MinSpeed;
     p.HoldMs = HoldMs;
     p.PassCm = 0;
+    p.Slow = false;
     return addPointToArray(p);
 }
 
@@ -473,11 +474,11 @@ void Move::updateArray(void)
         break;
 
     case ArrayFinished:
-        moveToPoint(p.X, p.Y, p.SpeedPattern, p.MaxSpeed, p.MinSpeed, p.Andrehwinkel);
+        moveToPoint(p.X, p.Y, p.SpeedPattern, p.MaxSpeed, p.MinSpeed, p.Andrehwinkel, p.Slow);
         return;
 
     case ArrayPaused:
-        hooks.setHeadingRad(p.Andrehwinkel * DEG_TO_RAD);
+        hooks.setHeadingRad(p.Andrehwinkel * DEG_TO_RAD, p.Slow);
         setOmniWheelDir(0, 0, hooks.headingOutput() * 100);
         return;
 
@@ -485,7 +486,7 @@ void Move::updateArray(void)
         return;
     }
 
-    moveToPoint(p.X, p.Y, p.SpeedPattern, p.MaxSpeed, p.MinSpeed, p.Andrehwinkel);
+    moveToPoint(p.X, p.Y, p.SpeedPattern, p.MaxSpeed, p.MinSpeed, p.Andrehwinkel, p.Slow);
 
     // ---- Durchfahrpunkt: weiterschalten, ohne anzuhalten ------------------------
     // Zielkreis, Winkel und Wartezeit gelten nur fuer Haltepunkte (PassCm = 0) und den letzten Punkt.
@@ -630,6 +631,7 @@ namespace
         uint16_t jTx = 0, jTy = 0;
         uint8_t jPattern = 0, jMaxS = 0, jMinS = 0;
         int16_t jAngle = 0;
+        bool jSlow = false;
         uint8_t wpCount = 0;
         float total0 = 1.0f; // Streckenlaenge [cm], auf die sich der Pattern-Fortschritt bezieht
         uint8_t path[pathfinder::kPathMaxLength][2];
@@ -793,7 +795,7 @@ namespace
     }
 
     bool startPlan(float sx, float sy, float fieldX, float fieldY, uint16_t tx, uint16_t ty,
-                   uint8_t pattern, uint8_t maxS, uint8_t minS, int16_t angle, bool restartPattern)
+                   uint8_t pattern, uint8_t maxS, uint8_t minS, int16_t angle, bool slow, bool restartPattern)
     {
         const uint8_t W = pathfinder::kFieldWidth;
         const uint8_t H = pathfinder::kFieldHeight;
@@ -810,6 +812,7 @@ namespace
         pf.jMaxS = maxS;
         pf.jMinS = minS;
         pf.jAngle = angle;
+        pf.jSlow = slow;
         pf.jRestart = restartPattern;
 
         pf.jSc[0] = cmToCell(sx, fieldX, W);
@@ -837,6 +840,7 @@ namespace
         const uint16_t tx = pf.jTx, ty = pf.jTy;
         const uint8_t pattern = pf.jPattern, maxS = pf.jMaxS, minS = pf.jMinS;
         const int16_t angle = pf.jAngle;
+        const bool slow = pf.jSlow;
         const uint8_t W = pathfinder::kFieldWidth;
         const uint8_t H = pathfinder::kFieldHeight;
 
@@ -893,6 +897,7 @@ namespace
             a.X = (uint16_t)constrain(px[i + 1] + 0.5f, 0.0f, fieldX);
             a.Y = (uint16_t)constrain(py[i + 1] + 0.5f, 0.0f, fieldY);
             a.Andrehwinkel = angle;
+            a.Slow = slow;
             a.HoldMs = 0;
 
             if (i + 1 < n) // Zwischenpunkt: konstantes Tempo, ohne Halt durchfahren
@@ -1098,7 +1103,7 @@ void Move::setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_
  * Kein Weg gefunden: PF_FALLBACK_DIRECT = 1 faehrt geradeaus per moveToPoint(),
  * sonst bleibt der Roboter stehen und haelt den Winkel. Status: givePathFound().
  */
-void Move::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel)
+void Move::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow)
 {
 #if PF_AVAILABLE
     // Position unbekannt: moveToPoint() haelt an und regelt den Winkel
@@ -1106,7 +1111,7 @@ void Move::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpe
     const bool posValid = hooks.position(posX, posY);
     if (posX < 0.0f || posY < 0.0f)
     {
-        moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel);
+        moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow);
         return;
     }
 
@@ -1143,7 +1148,7 @@ void Move::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpe
 
         const uint32_t t0 = micros();
         if (!startPlan(posX, posY, feld_x, feld_y, X, Y,
-                       SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, settingsChanged))
+                       SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow, settingsChanged))
         {
             plan = PlanFailed; // Start oder Ziel eingemauert: gar nicht erst suchen
         }
@@ -1172,6 +1177,7 @@ void Move::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpe
         for (uint8_t i = 0; i < pa.count; i++)
         {
             pa.pts[i].Andrehwinkel = Andrehwinkel;
+            pa.pts[i].Slow = Slow;
         }
         startArray();
         updateArray();
@@ -1179,14 +1185,14 @@ void Move::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpe
     else
     {
 #if PF_FALLBACK_DIRECT
-        moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel);
+        moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow);
 #else
-        hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD);
+        hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD, Slow);
         setOmniWheelDir(0, 0, hooks.headingOutput() * 100);
 #endif
     }
 #else
-    moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel);
+    moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow);
 #endif
 }
 
@@ -1287,9 +1293,9 @@ int checkWallDistance(float posX, float posY)
 }
 }
 
-void Move::moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel)
+void Move::moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel, bool Slow)
 {
-    hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD);
+    hooks.setHeadingRad(Andrehwinkel * DEG_TO_RAD, Slow);
     float posX = -1.0f, posY = -1.0f;
     hooks.position(posX, posY);
     if (checkWallDistance(posX, posY) == 1)

@@ -201,3 +201,49 @@ Die Taktik-Sketches in `test/` umgehen diese Punkte selbst. Was inzwischen in de
 | `params.h` `LineSensorSchwelle` (nicht mehr benutzt) | War: alle 48 Schwellen fest 3000. Jetzt dynamische Schwellen je Sensor (Start: keine Linie angenommen). | Ein Sensor, der länger als 3 s dauernd anspricht, wird ignoriert. |
 | `test/main.cpp` | Ruft `PDS.track()`/`PDS.log()` auf, im `D_Mode_Game` wird `PDS.init()` aber nicht ausgeführt. | Die Taktiken benutzen PDS nicht. |
 | Kein Kicker in `systemlib` | `KICKER_PORT` wird nur auf LOW gesetzt. | Schussimpuls im Sketch (`kick()`/`kickerUpdate()`), nicht blockierend. |
+
+### 14. `lib/Move/` + `lib/systemlib/` — Drehprofile Instant/Slow für die Drehregelung
+
+Zwei Profile fürs Drehen: **Instant** (wie bisher) und **Slow** für die ruhige Drehung in der Ecke
+zum Tor. Umschaltung als Bool direkt nach dem Andrehwinkel in den Move-Funktionen.
+
+- `moveDir()`, `moveToPoint()` (beide Varianten) und `movePath()`: neuer letzter Parameter
+  `bool Slow = false` nach dem Andrehwinkel. `ArrayPoint` hat dafür das Feld `bool Slow`
+  (hinten angehängt, bestehende Initialisierungen bleiben gültig); Punkt-Array und `movePath()`
+  reichen das Profil durch.
+- `move.hooks.setHeadingRad` hat jetzt einen zweiten Parameter; `systemlib::setHeading(Heading, Slow)`
+  merkt sich das Profil, `giveHeadingController()` liefert den Ausgang des passenden Profils.
+- `setupHeadingController()` baut jetzt zwei Regler vom aktiven Typ (PID/ADRC): Instant + Slow.
+  `updateHeadingController()` rechnet beide parallel und wählt per Flag. Beide werden zusammen
+  zurückgesetzt (`resetHeadingController()`), bei ungültigem BNO beide auf 0.
+- Slow-Konfig wird aus der Instant-Konfig abgeleitet: ADRC `wc 15 → 6`, `wo 80 → 30`;
+  PID `Kp 0.2 → 0.08`; beide `outputRateLimit 6 → 3`. Per Build-Flag überschreibbar:
+  `HEADING_SLOW_WC`, `HEADING_SLOW_WO`, `HEADING_SLOW_KP`, `HEADING_SLOW_RATE`.
+- `setHeadingControllerConfig()` setzt jetzt auch die Slow-Regler auf `cfgASlow`/`cfgPSlow`.
+- Doku: `lib/Move/Bewegungsfunktionen.md` (Abschnitte 4, 6, 7).
+
+Beispiel: `Robot.moveToPoint(x, y, SPattern_Linear, 60, 20, sollWinkel, true);` — weglassen oder
+`false` = Instant wie bisher. Auf dem Roboter noch nicht erprobt, die Slow-Werte sind Startpunkte.
+
+### 15. `lib/systemlib/` — ADRC statt PID als Standard beim Heading-Regler
+
+`setupHeadingController()` baut jetzt standardmäßig den ADRC (`useADRC = true`); den PID erreicht man
+weiterhin über `setupHeadingController(false)`. Die Instant/Slow-Profile (siehe 14.) laufen dann als zwei
+ADRCs: Instant mit `wc 15 / wo 80`, Slow mit `wc 6 / wo 30`, Stellrate je 6 / 3.
+
+### 16. `lib/include/enum.h` — Rad-Zuordnung der Motortreiber korrigiert (04.12.2026)
+
+Neue Zuordnung Rad -> ESCON-Modul (Motortreiber-Position):
+`MO1 = VL`, `MO2 = HL`, `MO3 = VR`, `MO4 = HR` (vorher `MO1 = VR`, `MO2 = HR`, `MO3 = HL`, `MO4 = VL`).
+
+Je Rad zusammen getauscht: PWM-Pin, Expanderbits (EN/DIR/STOP) und ADC-Kanäle (RPM/CUR).
+Die Belegung je MOx ist gegen den Main-Schaltplan V2.0 geprüft und unverändert:
+
+| MOx | Rad | PWM | Expander | Bits EN/DIR/STOP | ADC CUR/RPM |
+|---|---|---|---|---|---|
+| MO1 | VL | 3 | IC9 0x22 P0–P2 | 0 / 1 / 2 | IN0 / IN1 |
+| MO2 | HL | 4 | IC9 0x22 P3–P5 | 3 / 4 / 5 | IN2 / IN3 |
+| MO3 | VR | 5 | IC7 0x20 P0–P2 | 8 / 9 / 10 | IN4 / IN5 |
+| MO4 | HR | 6 | IC7 0x20 P3–P5 | 11 / 12 / 13 | IN6 / IN7 |
+
+`MotorXX_ID` sind reine Kennungen ohne Hardware-Wirkung; jetzt `ID = MOx - 1` (VL 0, HL 1, VR 2, HR 3, DR 4).

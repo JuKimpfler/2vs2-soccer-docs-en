@@ -32,7 +32,24 @@ ADC108S102 ADC_Line6(&SPI, SPI2_DEC_A, SPI2_DEC_B, SPI2_DEC_C, 5);
 constexpr float TS_NOMINAL = 0.005f; // nur Fallback fuer cfg.Ts, siehe loop()
 PID *headingControllerP = nullptr;
 ADRC *headingControllerA = nullptr;
+PID *headingControllerPSlow = nullptr;  // zweites Dreh-Profil "Slow", siehe setupHeadingController()
+ADRC *headingControllerASlow = nullptr;
 uint32_t lastMicrosContrl = 0;
+
+// Dreh-Profil "Slow": gleiche Strecke, weniger Bandbreite und Stellrate --
+// fuer die ruhige Drehung in der Ecke zum Tor. "Instant" ist das bisherige Verhalten.
+#ifndef HEADING_SLOW_WC
+#define HEADING_SLOW_WC 6.0f
+#endif
+#ifndef HEADING_SLOW_WO
+#define HEADING_SLOW_WO 30.0f
+#endif
+#ifndef HEADING_SLOW_KP
+#define HEADING_SLOW_KP 0.08f
+#endif
+#ifndef HEADING_SLOW_RATE
+#define HEADING_SLOW_RATE 3.0f
+#endif
 
 #ifndef EXP_READ_PERIOD_MS
 #define EXP_READ_PERIOD_MS 50 // Leseintervall Switchboard (Schalter, Taster, Start, RCJ)
@@ -143,8 +160,8 @@ void systemlib::initialize()
     };
     move.hooks.heading = [this]() -> float
     { return BNO_OrbitDir; };
-    move.hooks.setHeadingRad = [this](float rad)
-    { setHeading(rad); };
+    move.hooks.setHeadingRad = [this](float rad, bool slow)
+    { setHeading(rad, slow); };
     move.hooks.headingOutput = [this]() -> float
     { return giveHeadingController(); };
     move.hooks.setWheel = [this](uint8_t wheel, int8_t speed, bool enable, bool brake)
@@ -1282,8 +1299,12 @@ void systemlib::setupHeadingController(bool useADRC)
     // und der jeweils andere Zeiger bleibt sicher nullptr.
     delete headingControllerA;
     delete headingControllerP;
+    delete headingControllerASlow;
+    delete headingControllerPSlow;
     headingControllerA = nullptr;
     headingControllerP = nullptr;
+    headingControllerASlow = nullptr;
+    headingControllerPSlow = nullptr;
 
     _useADRC = useADRC;
     if (_useADRC)
@@ -1303,8 +1324,12 @@ void systemlib::setupHeadingController(bool useADRC)
         cfgA.outputRateLimit = 6.0f; // begrenzt Stellgroessen-Aenderungsrate (sanfter Anlauf)
 
         headingControllerA = new ADRC(cfgA);
-        headingControllerA->reset(DEG_TO_RAD * BNO_OrbitDir);
-        lastMicrosContrl = micros();
+
+        cfgASlow = cfgA;
+        cfgASlow.wc = HEADING_SLOW_WC;
+        cfgASlow.wo = HEADING_SLOW_WO;
+        cfgASlow.outputRateLimit = HEADING_SLOW_RATE;
+        headingControllerASlow = new ADRC(cfgASlow);
     }
     else
     {
@@ -1327,9 +1352,14 @@ void systemlib::setupHeadingController(bool useADRC)
         cfgP.outputRateLimit = 6.0f;         // sanfter Anlauf / Ruckbegrenzung
 
         headingControllerP = new PID(cfgP);
-        headingControllerP->reset(DEG_TO_RAD * BNO_OrbitDir);
-        lastMicrosContrl = micros();
+
+        cfgPSlow = cfgP;
+        cfgPSlow.Kp = HEADING_SLOW_KP;
+        cfgPSlow.outputRateLimit = HEADING_SLOW_RATE;
+        headingControllerPSlow = new PID(cfgPSlow);
     }
+
+    resetHeadingController();
 }
 
 void systemlib::setHeadingControllerConfig()
@@ -1338,11 +1368,15 @@ void systemlib::setHeadingControllerConfig()
     {
         if (headingControllerA)
             headingControllerA->setConfig(cfgA);
+        if (headingControllerASlow)
+            headingControllerASlow->setConfig(cfgASlow);
     }
     else
     {
         if (headingControllerP)
             headingControllerP->setConfig(cfgP);
+        if (headingControllerPSlow)
+            headingControllerPSlow->setConfig(cfgPSlow);
     }
 }
 
@@ -1350,17 +1384,18 @@ float systemlib::giveHeadingController()
 {
     if (_useADRC)
     {
-        return ADRC_Out;
+        return _headingSlow ? ADRC_Slow_Out : ADRC_Out;
     }
     else
     {
-        return PID_Out;
+        return _headingSlow ? PID_Slow_Out : PID_Out;
     }
 }
 
-void systemlib::setHeading(float Heading)
+void systemlib::setHeading(float Heading, bool Slow)
 {
     _OrbitHeading = Heading;
+    _headingSlow = Slow;
 }
 
 void systemlib::resetHeadingController()
@@ -1371,11 +1406,15 @@ void systemlib::resetHeadingController()
     {
         if (headingControllerA)
             headingControllerA->reset(y0);
+        if (headingControllerASlow)
+            headingControllerASlow->reset(y0);
     }
     else
     {
         if (headingControllerP)
             headingControllerP->reset(y0);
+        if (headingControllerPSlow)
+            headingControllerPSlow->reset(y0);
     }
     // Sonst bekommt der erste Zyklus nach einer Pause ein riesiges dt (wird nur von dtMax gedeckelt)
     lastMicrosContrl = micros();
@@ -1398,6 +1437,8 @@ void systemlib::updateHeadingController()
     {
         ADRC_Out = 0;
         PID_Out = 0;
+        ADRC_Slow_Out = 0;
+        PID_Slow_Out = 0;
         _headingWasInvalid = true;
         return;
     }
@@ -1413,11 +1454,15 @@ void systemlib::updateHeadingController()
     {
         if (headingControllerA)
             ADRC_Out = headingControllerA->update(_OrbitHeading, meas, dt);
+        if (headingControllerASlow)
+            ADRC_Slow_Out = headingControllerASlow->update(_OrbitHeading, meas, dt);
     }
     else
     {
         if (headingControllerP)
             PID_Out = headingControllerP->update(_OrbitHeading, meas, dt);
+        if (headingControllerPSlow)
+            PID_Slow_Out = headingControllerPSlow->update(_OrbitHeading, meas, dt);
     }
 }
 
@@ -1447,11 +1492,11 @@ void systemlib::setOmniWheelVek(float vx, float vy, float omega) { move.setOmniW
 
 void systemlib::setOmniWheelDir(float directionDeg, uint8_t speedPercent, float omega) { move.setOmniWheelDir(directionDeg, speedPercent, omega); }
 
-void systemlib::moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel) { move.moveDir(Dir, Speed, Andrehwinkel); }
+void systemlib::moveDir(int16_t Dir, uint8_t Speed, float Andrehwinkel, bool Slow) { move.moveDir(Dir, Speed, Andrehwinkel, Slow); }
 
-void systemlib::moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel) { move.moveToPoint(X, Y, Speed, Andrehwinkel); }
+void systemlib::moveToPoint(uint16_t X, uint16_t Y, uint8_t Speed, int16_t Andrehwinkel, bool Slow) { move.moveToPoint(X, Y, Speed, Andrehwinkel, Slow); }
 
-void systemlib::moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel) { move.moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel); }
+void systemlib::moveToPoint(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow) { move.moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow); }
 
 void systemlib::resetMoveProfile(void) { move.resetMoveProfile(); }
 
@@ -1483,7 +1528,7 @@ uint8_t systemlib::giveArrayCount(void) const { return move.giveArrayCount(); }
 
 void systemlib::setPathObstacles(int16_t ballX, int16_t ballY, int16_t robotX, int16_t robotY) { move.setPathObstacles(ballX, ballY, robotX, robotY); }
 
-void systemlib::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel) { move.movePath(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel); }
+void systemlib::movePath(uint16_t X, uint16_t Y, uint8_t SpeedPattern, uint8_t MaxSpeed, uint8_t MinSpeed, int16_t Andrehwinkel, bool Slow) { move.movePath(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow); }
 
 void systemlib::resetPathPlan(void) { move.resetPathPlan(); }
 

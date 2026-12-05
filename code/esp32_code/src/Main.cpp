@@ -49,6 +49,7 @@ void loop() {
         gLink.begin();
         esplink.update();
         gLink.end();
+        ds.poll();   // ESP-NOW darf bis zu SG_BUDGET_LINK_US dauern: Link nicht verhungern lassen
     } else if (esplink.Connected) {
         esplink.reset();
     }

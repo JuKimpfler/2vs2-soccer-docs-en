@@ -20,27 +20,28 @@
 
 #define LED_LENGTH 19
 
-#define MotorVR_ID 0
-#define MotorVL_ID 1
-#define MotorHL_ID 2
-#define MotorHR_ID 3
+// Reine Kennungen ohne Hardware-Wirkung, hier = Motortreiber-Position - 1
+#define MotorVL_ID 0 // MO1
+#define MotorHL_ID 1 // MO2
+#define MotorVR_ID 2 // MO3
+#define MotorHR_ID 3 // MO4
 #define MotorDR_ID 4
 
 enum PinOut
 {
     /*
     Rad -> ESCON-Modul (MO1..MO4, Main Blatt 6/7). Steht in keinem Plan,
-    sondern haengt an der Verkabelung der Motoren (bestaetigt 30.10.26):
-        MO1 = VR    MO2 = HR    MO3 = HL    MO4 = VL
+    sondern haengt an der Verkabelung der Motoren (bestaetigt 04.12.26):
+        MO1 = VL    MO2 = HL    MO3 = VR    MO4 = HR
     Stimmt das nicht, alle Zeilen eines Rads zusammen tauschen -- PWM,
     Expanderbits und ADC-Kanaele gehoeren immer zu einem MOx.
     */
 
     /* ---- Sollwert (ESCON AI1+) ---- */
-    MotorVR_PWM = 3, // MO1_SPEED
-    MotorHR_PWM = 4, // MO2_SPEED
-    MotorHL_PWM = 5, // MO3_SPEED
-    MotorVL_PWM = 6, // MO4_SPEED
+    MotorVL_PWM = 3, // MO1_SPEED
+    MotorHL_PWM = 4, // MO2_SPEED
+    MotorVR_PWM = 5, // MO3_SPEED
+    MotorHR_PWM = 6, // MO4_SPEED
     MotorDR_PWM = 2, // BLDC_PWM, Dribbler-ESCON (Main Blatt 13)
 
     /*
@@ -52,20 +53,20 @@ enum PinOut
         +1  MOx_DIO3  -> ESCON DI3   Richtung
         +2  MOx_DIO4  -> ESCON DI4   Stopp    (HIGH = Stopp, angenommen)
     */
-    MotorVR_EN = 0,
-    MotorVR_DIR = 1,
-    MotorVR_STOP = 2,
-    MotorHR_EN = 3,
-    MotorHR_DIR = 4,
-    MotorHR_STOP = 5,
-    MotorDR_EN = 6,  // BLDC_DIO1, Dribbler hat keine Stopp-Leitung
-    MotorDR_DIR = 7, // BLDC_DIO2
-    MotorHL_EN = 8,
-    MotorHL_DIR = 9,
-    MotorHL_STOP = 10,
-    MotorVL_EN = 11,
-    MotorVL_DIR = 12,
-    MotorVL_STOP = 13,
+    MotorVL_EN = 0,    // IC9 P0  MO1_DO1
+    MotorVL_DIR = 1,   // IC9 P1  MO1_DIO3
+    MotorVL_STOP = 2,  // IC9 P2  MO1_DIO4
+    MotorHL_EN = 3,    // IC9 P3  MO2_DO1
+    MotorHL_DIR = 4,   // IC9 P4  MO2_DIO3
+    MotorHL_STOP = 5,  // IC9 P5  MO2_DIO4
+    MotorDR_EN = 6,    // IC9 P6  BLDC_DIO1, Dribbler hat keine Stopp-Leitung
+    MotorDR_DIR = 7,   // IC9 P7  BLDC_DIO2
+    MotorVR_EN = 8,    // IC7 P0  MO3_DO1
+    MotorVR_DIR = 9,   // IC7 P1  MO3_DIO3
+    MotorVR_STOP = 10, // IC7 P2  MO3_DIO4
+    MotorHR_EN = 11,   // IC7 P3  MO4_DO1
+    MotorHR_DIR = 12,  // IC7 P4  MO4_DIO3
+    MotorHR_STOP = 13, // IC7 P5  MO4_DIO4
     MAIN_SWITCH1 = 14, // Eingang
     MAIN_BUTTON1 = 15, // Eingang
 
@@ -75,14 +76,14 @@ enum PinOut
     fest -- angenommen wie auf der alten Platine AO2 = Drehzahl, AO1 = Strom.
     Nachpruefen mit CheckSystems, Stufe 12 ('m').
     */
-    MotorVR_RPM = 1,
-    MotorVR_CUR = 0,
-    MotorHR_RPM = 3,
-    MotorHR_CUR = 2,
-    MotorHL_RPM = 5,
-    MotorHL_CUR = 4,
-    MotorVL_RPM = 7,
-    MotorVL_CUR = 6,
+    MotorVL_RPM = 1, // MO1_AO2
+    MotorVL_CUR = 0, // MO1_AO1
+    MotorHL_RPM = 3, // MO2_AO2
+    MotorHL_CUR = 2, // MO2_AO1
+    MotorVR_RPM = 5, // MO3_AO2
+    MotorVR_CUR = 4, // MO3_AO1
+    MotorHR_RPM = 7, // MO4_AO2
+    MotorHR_CUR = 6, // MO4_AO1
 
     /* ---- Dribbler-ESCON direkt am Teensy ---- */
     MotorDR_AO1 = 27, // BLDC_AO1, analog
