@@ -64,7 +64,7 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 The systemlib interface and implementation are available in the repo:
 
 - [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) and [lib/systemlib/systemlib.cpp](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.cpp) (source)
-- [lib/systemlib/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) — complete driving API (German)
+- [lib/Move/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — complete driving API (German)
 - [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — library conventions
 
 ### Sketch skeleton
@@ -143,10 +143,10 @@ if (p.Certainty > 0.5f) { /* position is trustworthy */ }
 
 ### Movement functions — the driving API
 
-The layers build on each other (details incl. all parameters: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md), German):
+The movement logic lives in `lib/Move` (class `Move`); `systemlib` exposes it through wrappers. The layers build on each other (details incl. all parameters: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md), German):
 
 ```
-moveToPointAvoid()      path planning: A* around ball and partner
+movePath()              path planning: A* around ball and partner
         │  creates waypoints
         ▼
 Point array             setPointArray / startArray / updateArray ...
@@ -158,10 +158,9 @@ moveToPoint()           one target, speed pattern, arrival circle, angle
 setOmniWheelDir()       direction + speed + rotation → 4 motors
 ```
 
-- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel)`** — drives to the point while turning toward the target angle. The speed follows one of **19 speed patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); the arrival circle (`MOVE_ARRIVE_CM`, 4 cm) counts as arrived, below it a 3 cm hysteresis applies, the start is limited to 600 %/s. Call every cycle.
-- **Point array (routes)** — list of `ArrayPoint`s (own target, own angle, own pattern, `HoldMs`, optional pass-through point `PassCm`). States: `Idle → Running → Finished` (plus `Paused`); advancing on arrival circle + angle tolerance (5°) + wait time.
-- **`moveToPointAvoid(X, Y, Pattern, Max, Min, angle)`** — A* plans on a grid of **90 × 120 cells (≈ 2 cm per cell)** around ball and partner; the cell path is simplified to free straight lines, intermediate points are driven through, only the last leg runs the pattern with arrival circle. Replanning on target change, obstacle movement > 8 cm or every 300 ms; if planning fails, it retries without the ball, then without obstacles, and finally — depending on `PF_FALLBACK_DIRECT` — drives straight or stands.
-- A* compute time (Teensy, 912 MHz, `-O2`): 50 % of searches ≤ 1 ms, 90 % ≤ 6 ms, 99 % ≤ 18 ms, maximum 35 ms; roughly 1.5× at 600 MHz.
+- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow = false)`** — drives to the point while turning toward the target angle. The speed follows one of **19 speed patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); the arrival circle (`MOVE_ARRIVE_CM`, 4 cm) counts as arrived, below it a 3 cm hysteresis applies, the start is limited to 600 %/s. `Slow = true` selects the slower heading profile. Call every cycle.
+- **Point array (routes)** — list of `ArrayPoint`s (own target, own angle, own pattern, `HoldMs`, optional pass-through point `PassCm`, and a `Slow` heading-profile flag). States: `Idle → Running → Finished` (plus `Paused`); advancing on arrival circle + angle tolerance (5°) + wait time.
+- **`movePath(X, Y, Pattern, Max, Min, angle, Slow = false)`** — A* plans on a grid of **90 × 120 cells (≈ 2 cm per cell)** around ball and partner; the cell path is simplified to free straight lines, intermediate points are driven through, and only the last leg runs the pattern with arrival circle. A* uses time slices of at most `PF_SLICE_US` (150 µs) per cycle and continues in later cycles while the current route keeps running. It replans when the target or movement settings change, after an obstacle moves > 8 cm (no sooner than 50 ms), or every 300 ms while moving; after a failed search it waits 1,000 ms before retrying. A target in a blocked cell is snapped to a free cell within `PF_SNAP_RADIUS` (6 cells). If planning fails, it retries without the ball, then without obstacles, and finally — depending on `PF_FALLBACK_DIRECT` — drives straight or stands.
 - `resetMoveProfile()` / `resetArray()` / `resetPathPlan()` reset the drive profile, the point array or everything — **call `resetPathPlan()` on every mode change**.
 - Important: `systemlib::readSensors()` calls `updateArray()`. While the pathfinder's point array is running, it overrides every direct motor command.
 
@@ -184,7 +183,8 @@ setOmniWheelDir()       direction + speed + rotation → 4 motors
 | `fancyBTN` | `BTN1…BTN5`, parameters (50, 6, 8, true) → 100 ms double click, 3 s long press, 8 ms debounce |
 | `SensorGuard` | time budgets per sensor; `endCycle()` switches off the culprit on cycle overrun |
 | `comProtokoll` | `DataSync` interface to the ESP32 (see [Architecture](architecture.md)) |
-| `pathfinding` | A* library, used by `moveToPointAvoid()` |
+| `Move` | movement library for OmniDrive, drive profiles, point arrays and A* path planning |
+| `pathfinding` | A* library, used by `movePath()` |
 | `Utils` | helper functions |
 
 ## CI (`.gitlab-ci.yml`)
@@ -202,7 +202,7 @@ pio device monitor   # serial output
 
 Additional custom targets for build + BT upload on Node1/Node2/both appear in the PlatformIO sidebar (via `extra_script.py`).
 
-## Known issues (from `systemlib.md`)
+## Known issues
 
 - `delay(debugTimeout)` is set to 0 in the init (`setDebugTimeout(0)`) — nothing blocks in game operation; adjustable for tests via `setDebugTimeout()`.
 - `readUS()` commented out → all `giveUS_*()` return 0.

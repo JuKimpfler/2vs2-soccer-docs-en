@@ -168,7 +168,7 @@ void leavePathMode() {  // MUST be called before any direct drive
 2. **"Passing" mode:** if the ball is in the way (enter < `PATH_BALL_ENTER_CM` = 32 cm, leave > 40 cm), it does not replan but drives **around the ball**: avoidance angle `asin`-based with clearance `ROBOT_R + 9` cm, +10° safety margin.
 3. **Target hysteresis:** arrived at `PATH_TARGET_HYST_CM` = 6, held 250 ms — prevents jitter at the target point.
 4. **3-stage speed:** > 60 cm (+6 hysteresis) → FAST 70; otherwise MID 50; < 25 cm (−4) → SLOW 35. The hystereses prevent constant switching.
-5. **Obstacles:** `sys.setPathObstacles(...)` with the ball (or −1 = none) — the rest runs through `moveToPointAvoid` with SPattern_Constant (see [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md), German).
+5. **Obstacles:** `sys.setPathObstacles(...)` with the ball (or −1 = none) — the rest runs through `movePath` with SPattern_Constant (see [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md), German).
 
 ### 8.4 `aimHeading` rate limit
 
@@ -241,5 +241,5 @@ With `cfg.TACTIC_DEBUG = 1` the program prints position, ball values, state and 
 
 ## 14. Related systemlib resources
 
-- Movement API and A*: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/Bewegungsfunktionen.md) (German)
+- Movement API and A*: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) (German)
 - Systemlib interface and implementation: [systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) and [systemlib.cpp](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.cpp)
