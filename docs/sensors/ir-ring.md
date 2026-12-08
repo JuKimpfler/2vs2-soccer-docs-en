@@ -3,7 +3,7 @@
 The IR ring is the robot's central sensor: it detects the ball and provides **direction and distance** — the basis for ball tracking, `hasBall` and the ball position in the field coordinate system.
 
 - **Board:** Teensy 4.0 · **Bus:** `Wire1` (TNS bus, 1 MHz) · **Address:** 0x0A
-- **Driver:** `lib/IR/ir_ring.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/IR/ir_ring.h)
+- **Driver:** `lib/IR/ir_ring.h` in the teensy_code repo
 
 ## Use in the main program
 

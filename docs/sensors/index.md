@@ -1,6 +1,6 @@
 # Sensors — overview
 
-Each sensor has its own page: hardware, bus/pins, how `systemlib` initialises and reads it cyclically, its API and the pitfalls. The basis is exclusively the code at `HEAD` of [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) and [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code).
+Each sensor has its own page: hardware, bus/pins, how `systemlib` initialises and reads it cyclically, its API and the pitfalls. The basis is exclusively the code at `HEAD` of teensy_code and esp32_code.
 
 <div class="grid cards" markdown>
 
