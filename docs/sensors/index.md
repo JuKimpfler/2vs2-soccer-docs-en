@@ -99,7 +99,7 @@ Decoder addresses 0–5 enable line ADCs 1–6, addresses 6 and 7 are unused in 
 | Pin | Function |
 |---|---|
 | 2 | `MotorDR` (dribbler) |
-| 3 / 4 / 5 / 6 | `MotorVR` / `MotorHR` / `MotorHL` / `MotorVL` (PWM) |
+| 3 / 4 / 5 / 6 | `MotorVL` / `MotorHL` / `MotorVR` / `MotorHR` (PWM) |
 | 9 | `KICKER_PORT` |
 | 21 | `ROBO_ID` |
 | 22 | `RGB` |

@@ -34,24 +34,23 @@ reference for this is the hardware map in
 
 | Define | Value | Motor |
 |---|---|---|
-| `MotorVR_ID` | 0 | front right |
-| `MotorVL_ID` | 1 | front left |
-| `MotorHL_ID` | 2 | back left |
+| `MotorVL_ID` | 0 | front left |
+| `MotorHL_ID` | 1 | back left |
+| `MotorVR_ID` | 2 | front right |
 | `MotorHR_ID` | 3 | back right |
 | `MotorDR_ID` | 4 | dribbler |
 
 ### Wheel → ESCON module
 
 The main board has four ESCON modules MO1…MO4 (sheet 6/7) and a fifth one for
-the dribbler (sheet 13). Which wheel hangs on which module is stated in no
-drawing; it follows from the wiring (confirmed on 30 Oct 2026):
+the dribbler (sheet 13). The current wheel assignment in `enum.h` is:
 
 | Wheel | Module | PWM (AI1+) | Enable / direction / stop | ADC speed / current |
 |---|---|---|---|---|
-| VR | MO1 | 3 | bit 0 / 1 / 2 | IN1 / IN0 |
-| HR | MO2 | 4 | bit 3 / 4 / 5 | IN3 / IN2 |
-| HL | MO3 | 5 | bit 8 / 9 / 10 | IN5 / IN4 |
-| VL | MO4 | 6 | bit 11 / 12 / 13 | IN7 / IN6 |
+| VL | MO1 | 3 | bit 0 / 1 / 2 | IN1 / IN0 |
+| HL | MO2 | 4 | bit 3 / 4 / 5 | IN3 / IN2 |
+| VR | MO3 | 5 | bit 8 / 9 / 10 | IN5 / IN4 |
+| HR | MO4 | 6 | bit 11 / 12 / 13 | IN7 / IN6 |
 | DR | Dribbler | 2 | bit 6 / 7 / – | Teensy 27 / 26 (`MotorDR_AO1/AO2`) |
 
 If the mapping is wrong, swap all lines of a wheel together in `enum.h` —
