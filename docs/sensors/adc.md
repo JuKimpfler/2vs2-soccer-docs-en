@@ -38,10 +38,10 @@ Channels 0–7 measure current (`*_CUR`) and speed (`*_RPM`) at the four Maxon E
 
 | Channel | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 |---|---|---|---|---|---|---|---|---|
-| Meaning | VR_CUR | VR_RPM | HR_CUR | HR_RPM | HL_CUR | HL_RPM | VL_CUR | VL_RPM |
+| Meaning | VL_CUR | VL_RPM | HL_CUR | HL_RPM | VR_CUR | VR_RPM | HR_CUR | HR_RPM |
 
 - `scaleMotorRpm()` / `scaleMotorCur()` (static) convert mV into speed and current
-- **Wiring:** MO1 = VR, MO2 = HR, MO3 = HL, MO4 = VL (confirmed 30.10.26)
+- **Wiring:** MO1 = VL, MO2 = HL, MO3 = VR, MO4 = HR (see `enum.h`)
 
 In `updateMotors()` the values land in `MoData*.Speed_real` and `MoData*.Current` — these are the **measured** wheel speeds that the Teensy sends to the ESP32 via the `DataSync` (`Motor_SpeedVL/VR/HL/HR`), where they feed the [position fusion](fusion.md). In addition, `updateMotors()` records a timestamp (`motorSampleUs = micros()`) intended for the latency compensation of the fusion.
 

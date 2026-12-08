@@ -26,8 +26,8 @@ The driver is deliberately minimal:
 
 | Instance | IC | Address | Assignment |
 |---|---|---|---|
-| `Motor12_EXP` | IC9 | 0x22 | bits 0–7: ESCON lines VR/HR/DR (see `updateMotors()`) |
-| `Motor34_EXP` | IC7 | 0x20 | bits 8–15: ESCON HL/VL, plus `MAIN_SWITCH1` (bit 14) and `MAIN_BUTTON1` (bit 15) |
+| `Motor12_EXP` | IC9 | 0x22 | bits 0–7: ESCON lines VL/HL/DR (see `updateMotors()`) |
+| `Motor34_EXP` | IC7 | 0x20 | bits 8–15: ESCON VR/HR, plus `MAIN_SWITCH1` (bit 14) and `MAIN_BUTTON1` (bit 15) |
 | `Power_EXP` | IC8 | 0x23 | supply enables (see below) |
 | `SW_EXP` | IC1 (SwitchBoard) | 0x26 | switches + start + RCJ (see [Switches & buttons](buttons.md)) |
 | `Button_EXP` | IC2 (SwitchBoard) | 0x27 | buttons + RCJ out |
@@ -44,7 +44,7 @@ Motor34_EXP.write(0x00);   Motor34_EXP.setup(false,false,false,false,false,false
 Power_EXP.write(POWER_EXP_RUN);  Power_EXP.setup(false);
 ```
 
-`enum.h` assigns the motor bits as follows: `MotorVR` EN/DIR/STOP = 0/1/2, `MotorHR` = 3/4/5, `MotorDR` EN/DIR = 6/7, `MotorHL` = 8/9/10, `MotorVL` = 11/12/13; `MAIN_SWITCH1` = 14, `MAIN_BUTTON1` = 15. `updateMotors()` rewrites the motor expanders **every cycle** (`Motor12_EXP.write(out & 0xFF)`, `Motor34_EXP.write(out >> 8)`) — bits 0–7 → IC9, bits 8–15 → IC7.
+`enum.h` assigns the motor bits as follows: `MotorVL` EN/DIR/STOP = 0/1/2, `MotorHL` = 3/4/5, `MotorDR` EN/DIR = 6/7, `MotorVR` = 8/9/10, `MotorHR` = 11/12/13; `MAIN_SWITCH1` = 14, `MAIN_BUTTON1` = 15. `updateMotors()` rewrites the motor expanders **every cycle** (`Motor12_EXP.write(out & 0xFF)`, `Motor34_EXP.write(out >> 8)`) — bits 0–7 → IC9, bits 8–15 → IC7.
 
 ## Power expander (IC8) — supply enables
 
