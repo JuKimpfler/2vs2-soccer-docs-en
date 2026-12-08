@@ -53,6 +53,7 @@ nav:
   - Teensy:
     - teensy-code.md
     - teensy-tactics.md
+  - Libraries: libraries.md
   - Sensors:
     - sensors/index.md
     - sensors/ir-ring.md
@@ -61,9 +62,7 @@ nav:
     - sensors/io-expander.md
     - sensors/buttons.md
     - sensors/ina219.md
-    - sensors/srf08.md
     - sensors/cam.md
-    - sensors/pmw3389.md
     - sensors/bno055.md
     - sensors/radar.md
     - sensors/fusion.md

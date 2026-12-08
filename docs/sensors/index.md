@@ -40,23 +40,11 @@ Each sensor has its own page: hardware, bus/pins, how `systemlib` initialises an
 
     Battery and motor current/voltage; energy in Wh
 
--   :material-sonar:{ .lg .middle } **[SRF08](srf08.md)**
-
-    ---
-
-    Ultrasonic, non-blocking + median/EMA filter (currently disabled)
-
 -   :material-camera:{ .lg .middle } **[Cameras (OpenMV)](cam.md)**
 
     ---
 
     Cam1/Cam2 over UART: goal bearing in field coordinates
-
--   :material-mouse:{ .lg .middle } **[PMW3389 flow mouse](pmw3389.md)**
-
-    ---
-
-    SPI mouse on 74HC138 decoder port 6 (not included in systemlib)
 
 -   :material-compass:{ .lg .middle } **[BNO055](bno055.md)**
 
@@ -104,7 +92,7 @@ Pins and bus mapping come from `lib/include/enum.h` resp. `lib/include/params.h`
 | `ADC108S102_Motor_CS` (motor ADC IC10) | 30 |
 | 74HC138 decoder `SPI2_DEC_A/B/C` | 31 / 32 / 33 |
 
-Decoder addresses 0–5 enable line ADCs 1–6, address 6 the flow mouse, address 7 selects nothing.
+Decoder addresses 0–5 enable line ADCs 1–6, addresses 6 and 7 are unused in the current operation.
 
 ### PWM and special pins
 
