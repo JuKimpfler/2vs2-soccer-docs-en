@@ -92,7 +92,7 @@ Pins and bus mapping come from `lib/include/enum.h` resp. `lib/include/params.h`
 | `ADC108S102_Motor_CS` (motor ADC IC10) | 30 |
 | 74HC138 decoder `SPI2_DEC_A/B/C` | 31 / 32 / 33 |
 
-Decoder addresses 0–5 enable line ADCs 1–6, address 6 the flow mouse, address 7 selects nothing.
+Decoder addresses 0–5 enable line ADCs 1–6, addresses 6 and 7 are unused in the current operation.
 
 ### PWM and special pins
 
