@@ -1,0 +1,15 @@
+sequenceDiagram
+    autonumber
+    participant ESP as ESP32 (sender)
+    participant DSP as DataSync (comProtokoll)
+    participant SER as Serialsync (serial transport)
+    participant DSR as DataSync (receiver)
+    participant TSY as Teensy (receiver)
+
+    ESP->>DSP: change value (e.g. PositionX)
+    DSP->>DSP: queue — SyncPrio sets deadline and minimum interval
+    DSP->>DSP: pick earliest sendable deadline — send only the newest value
+    DSP->>DSP: check token bucket (40,000 bytes/s, 80-byte burst)
+    DSP->>SER: send 8-byte packet when budget and TX buffer allow
+    SER->>DSR: receive 8-byte packet
+    DSR->>TSY: field readable (position, heading, wheel speeds …)

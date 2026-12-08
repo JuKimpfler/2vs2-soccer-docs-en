@@ -1,0 +1,64 @@
+classDiagram
+    %% Teensy: lib/Regler/ADRC/ADRC.h (heading controller, default) - PID as alternative (lib/Regler/PID)
+    class ADRC {
+        +ADRC(cfg)
+        +reset(y0) void
+        +update(setpoint, measurement, dt) float
+        +update(setpoint, measurement) float
+        +setBandwidths(wc, wo) void
+        +setB0(b0) void
+        +setOutputLimits(uMin, uMax) void
+        +setConfig(cfg) void
+        +getConfig() ADRCConfig
+        +getState(i) float
+        +getDisturbanceEstimate() float
+        +getLastOutput() float
+        +wrapPi(angle) float
+        -cfg_ : ADRCConfig
+        -z1_, z2_, z3_ : float
+        -beta1_, beta2_, beta3_ : float
+        -kp_, kd_ : float
+        -lastU_ : float
+        -computeGains() void
+        -fal(e, alpha, delta) float
+        -clampDt(dt) float
+        -update1st(setpoint, measurement, dt) float
+        -update2nd(setpoint, measurement, dt) float
+        -applyOutputStage(uRaw, dt) float
+    }
+
+    class ADRCConfig {
+        +order : ADRCOrder
+        +float Ts
+        +float dtMin
+        +float dtMax
+        +float wc
+        +float wo
+        +float b0
+        +float uMin
+        +float uMax
+        +bool angleMode
+        +bool useNonlinearESO
+        +bool useNonlinearLaw
+        +float falAlpha1
+        +float falAlpha2
+        +float falDelta
+        +float outputRateLimit
+    }
+
+    class ADRCOrder {
+        <<enumeration>>
+        FIRST
+        SECOND
+    }
+
+    note for ADRC "The Extended State Observer (ESO) estimates the total
+    disturbance f(t) online and compensates it in the control signal.
+    Parameterization per Gao 2003: wc (controller bandwidth),
+    wo (observer bandwidth, rule of thumb 3-10 x wc), b0 (plant gain).
+    angleMode: the error is wrapped to -pi..pi (shortest turn).
+    dt is clamped to dtMin..dtMax so a blocked cycle cannot
+    destabilize the observer."
+
+    ADRC *-- ADRCConfig
+    ADRCConfig --> ADRCOrder

@@ -2,24 +2,17 @@
 
 Description strictly based on the code of the two repos [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) and [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code).
 
+> Detailed UML class diagrams (visibilities `+`/`-`, methods, attributes) are available on [UML diagrams](uml.md).
+
 ## Division of labor: why two boards?
 
-```
-        Teensy 4.0 (teensy_code)              ESP32-S3 (esp32_code)
-  ┌─────────────────────────────┐        ┌─────────────────────────────┐
-  │  Tactics (A* pathfinding)   │        │  Position from               │
-  │  IR ring, lines (ADC)       │◀══════▶│  4x XM125 radar + BNO055     │
-  │  Drives (ESCON, expander)   │  serial link                  │
-  │  Kicker / dribbler          │  (DataSync / comProtokoll)    │
-  │  PDS telemetry (UART)       │        │  SensorGuard (time budgets)  │
-  └─────────────────────────────┘        │  Buzzer, switch              │
-                                         └──────────────┬──────────────┘
-                                                        │ ESP-NOW (esp_link)
-                                                        ▼
-                                         ESP32 of the partner robot
+``` mermaid
+--8<-- "diagrams/system-architecture.mmd"
 ```
 
-- The **ESP32-S3** measures heading (BNO055) and the 4 wall distances (XM125 radar) and **fuses the field position from odometry (measured wheel speeds) + radar** with a 1D Kalman filter per axis (`calculatePosition()`). It also operates the radio link to the partner robot.
+[:material-download: download `system-architecture.mmd`](diagrams/system-architecture.mmd){: download }
+
+- The **ESP32-S3** measures heading (BNO055) and the 4 wall distances (XM125 radar) and **fuses the field position from odometry (measured wheel speeds) + radar** — 1D Kalman per axis (`calculatePosition()`). It also operates the radio link to the partner robot.
 - The **Teensy 4.0** receives position and heading from the ESP32, reads the IR ring and lines, controls heading with ADRC/PID, drives the motors and plays the tactics including A* pathfinding and shooting.
 - The **two robots** of the team exchange positions, ball, `hasBall`, battery voltage and strategy via the ESP-NOW bridge (`esp_link`).
 
@@ -27,24 +20,32 @@ The split follows the code: everything that needs time budgets on the Teensy (ta
 
 ## Data flow at a glance
 
+``` mermaid
+--8<-- "diagrams/data-path.mmd"
 ```
-XM125 ×4 ─┐
-BNO055  ──┤ calculatePosition() ──┐
-Switch  ──┘                       │ DataSync (serial)
-                                  ▼
-                             Teensy: readSensors()
-                                  │
-              ┌───────────────────┼────────────────────┐
-              ▼                   ▼                    ▼
-        Heading controller  A* tactics            PDS telemetry
-              │             (claudeTactic…)     (channels 0–139 system,
-              ▼                                        from 140 sketch)
-        4× ESCON motors                         Serial1 → debug/GUI
-```
+
+[:material-download: download `data-path.mmd`](diagrams/data-path.mmd){: download }
 
 ## Teensy ↔ ESP32: `DataSync` (comProtokoll)
 
 `lib/comProtokoll/comProtokoll.h` defines the `DataSync` class — **the same interface on both devices**, the implementation lives per device in its own `.cpp` (including `Serialsync.h` as the serial transport). Both sides maintain the same fields; one board writes, the other reads. This keeps the structures guaranteed in sync.
+
+The serial packet format stays 8 bytes. Changed values are queued by their `SyncPrio` and sent by the scheduler with the earliest deadline first; minimum intervals per value limit frequent changes. A token bucket limits the send rate to **40,000 bytes/s** with an **80-byte burst** by default. Before writing, the sender checks `availableForWrite()` so a full TX buffer does not block the loop. The priority classes range from CRITICAL (e.g. position, heading, wheel speeds) via HIGH (states and ball position) and NORMAL (partner data) to LOW (diagnostic values such as cycle times and battery voltage).
+
+The default values for minimum interval and deadline are:
+
+| Priority | Minimum interval per value | Deadline |
+|---|---:|---:|
+| CRITICAL | 2 ms | 3 ms |
+| HIGH | 5 ms | 15 ms |
+| NORMAL | 20 ms | 60 ms |
+| LOW | 100 ms | 400 ms |
+
+``` mermaid
+--8<-- "diagrams/datasync-sequence.mmd"
+```
+
+[:material-download: download `datasync-sequence.mmd`](diagrams/datasync-sequence.mmd){: download }
 
 ### ESP32 → Teensy
 

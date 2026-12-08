@@ -1,0 +1,204 @@
+classDiagram
+    %% ESP32: lib/systemlib/systemlib.h, lib/RadarArray/RadarArray.h, lib/BNO055/BNO055.h, lib/esp_link/esp_link.h
+    class systemlib_ESP32["systemlib (ESP32)"] {
+        -float BNO_calibration
+        -float BNO_eulerZ
+        -float BNO_OrbitDir
+        -bool _bnoReady
+        -float feld_x
+        -float feld_y
+        -readBNO() void
+        -readSwitchboard() void
+        -setupPDS() void
+        -updateMotors() void
+        -calcAxisPosition(posLow, posHigh, feldSize, offsetLow, offsetHigh, lastPos, certainty) float
+        -goalOffset(x_cm, sureness) float
+        +Radar : RadarArray
+        +datasync : DataSync
+        +guards : SensorGuardHub
+        +gBNO : SensorGuard
+        +gSW : SensorGuard
+        +Position : PositionData
+        +BallPosition : PositionData
+        +initialize() void
+        +readSensors() void
+        +calibBNO() void
+        +calibRadar() void
+        +calculatePosition(currentTimeMs, vxField, vyField, useRadar, useOdometry) PositionData
+        +getOmniWheelVek(wVL, wVR, wHL, wHR, vx, vy, omega) void
+        +convertMotorRpmToWheelSpeedCmS(motorRpm) float
+        +calculateFieldVelocityFromMotorRpm(motorRpm, headingDeg) RobotVelocity
+        +giveOrbitDir() float
+        +giveRadar(pos) RadarData
+        +giveRadarCon(pos) bool
+        +giveRadarAge(pos) uint32_t
+        +givePosition() PositionData
+        +givePositionCertainty() float
+        +giveBallPosition() PositionData
+    }
+
+    class PositionData {
+        +float X
+        +float Y
+        +float Certainty
+        +bool XValid
+        +bool YValid
+        +bool AtGoal
+    }
+
+    class RobotVelocity {
+        +float vx_field
+        +float vy_field
+    }
+
+    class RadarArray {
+        +config : XM125DistanceConfig
+        +begin(wire) uint8_t
+        +update() void
+        +filterRadar(sensorIndex, rawValue, nowMs) float
+        +calib() void
+        +giveCon(pos) bool
+        +giveAge(pos) uint32_t
+        +giveCount() uint8_t
+        +registerGuards(hub, firstBit) void
+        +giveSensor(pos) XM125Distance
+        -_sensors : XM125Distance
+        -_data : RadarData
+        -_ready, _pending : bool
+        -_fails : uint8_t
+        -_lastSetupMs : uint32_t
+        -_guard : SensorGuard
+        -_wire : TwoWire
+        -_setupSens(idx) bool
+        -_startRound() void
+        -_takeResult(idx) void
+        -_measureFailed(idx) void
+        -_retrySetup(idx) void
+        -_markDead(idx) void
+    }
+
+    class RadarData {
+        +uint16_t Dist
+        +uint16_t DistRaw
+        +int32_t Strenght
+        +uint8_t Peaks
+        +bool isCon
+        +uint32_t Time
+    }
+
+    class RadarPos {
+        <<enumeration>>
+        RadarVo
+        RadarLi
+        RadarHi
+        RadarRe
+    }
+
+    class BNO055 {
+        +BNO055(addr, i2c)
+        +init() void
+        +reset() void
+        +calibData : int16_t
+        +calibStatus() uint8_t
+        +systemStatus() e_bnoSysStatus
+        +requestSystemStatus() uint8_t
+        +systemError() uint8_t
+        +quaData(data) void
+        +requestQuaData() uint8_t
+        +quaDataW() float
+        +quaDataX() float
+        +quaDataY() float
+        +quaDataZ() float
+        +accDataX() int16_t
+        +accDataY() int16_t
+        +accDataZ() int16_t
+        +magDataX() int16_t
+        +magDataY() int16_t
+        +magDataZ() int16_t
+        +gyrDataX() int16_t
+        +gyrDataY() int16_t
+        +gyrDataZ() int16_t
+        +eulHeading() float
+        +eulRoll() float
+        +eulPitch() float
+        -calibDataByte : uint8_t
+        -writeReg(reg, value) void
+        -getWord(address) int16_t
+        -getWords(startAddress, data, numWords) void
+        -addr : uint8_t
+        -cls : TwoWire
+    }
+
+    class esp_link {
+        +x2, y2 : float
+        +Ball_x2, Ball_y2 : float
+        +Battery2 : float
+        +BallPath2 : float
+        +x, y : float
+        +Ball_x, Ball_y : float
+        +Battery : float
+        +BallPath : float
+        +hasBall : bool
+        +hasBall2 : bool
+        +Strategie : int32_t
+        +Strategie2 : int32_t
+        +Connected : bool
+        +lastConnectionMs : uint16_t
+        +update() void
+        +begin() void
+        +send() void
+        +reset() void
+        -setLed(on) void
+        -updateLed() void
+        -recvCallback(mac, data, len) void
+        -sendPacket(dest, type) void
+        -addPeer(mac) bool
+        -handlePacket(mac, p) void
+        -disconnect() void
+        -peerMac : uint8_t
+        -havePeer : bool
+        -rxPending : bool
+        -rxPacket : LinkPacket
+    }
+
+    class LinkPacket {
+        <<packed struct>>
+        +uint8_t magic
+        +uint8_t type
+        +float x
+        +float y
+        +float ball_x
+        +float ball_y
+        +float battery
+        +float ballPath
+        +int32_t strategie
+        +uint8_t hasBall
+    }
+
+    class LinkMsgType {
+        <<enumeration>>
+        MSG_HELLO
+        MSG_ACK
+        MSG_DATA
+    }
+
+    note for systemlib_ESP32 "Position fusion: 4x XM125 radar + BNO055 heading +
+    odometry (measured wheel speeds) -> 1D Kalman per axis
+    (calculatePosition). HELLO/ACK search every 200 ms, data every 10 ms,
+    timeout 1000 ms, channel 1, magic 0xA5."
+
+    note for RadarArray "All 4 sensors measure SIMULTANEOUSLY: update() triggers a
+    round and only checks whether results are ready - never blocks.
+    begin() blocks up to ~2 s per sensor, only during startup."
+
+    systemlib_ESP32 *-- PositionData : Position, BallPosition
+    systemlib_ESP32 ..> RobotVelocity : return value
+    systemlib_ESP32 *-- RadarArray : 4 XM125
+    systemlib_ESP32 *-- DataSync : serial to the Teensy
+    systemlib_ESP32 ..> BNO055 : global, extern BNO
+    systemlib_ESP32 ..> SensorGuardHub : gBNO, gSW, radar guards
+    RadarArray *-- "4" RadarData : per mounting position
+    RadarArray --> RadarPos : Indexoperator
+    esp_link *-- LinkPacket : ESP-NOW payload
+    esp_link --> LinkMsgType
+    esp_link ..> systemlib_ESP32 : partner data via Main

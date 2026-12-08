@@ -1,0 +1,10 @@
+flowchart TD
+    XM["XM125 × 4"] --> FUS["calculatePosition() (ESP32)"]
+    BNO["BNO055"] --> FUS
+    SW["Switch"] --> FUS
+    FUS -->|"DataSync (serial)"| READ["Teensy: readSensors()"]
+    READ --> REG["Heading controller"]
+    READ --> TAK["A* tactics (claudeTactic …)"]
+    READ --> PDS["PDS telemetry (channels 0–139 system, from 140 sketch)"]
+    REG --> MOT["4× ESCON motors"]
+    PDS --> DBG["Serial1 → debug/GUI"]
