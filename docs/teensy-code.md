@@ -61,11 +61,11 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 
 `systemlib` is the **only library the main program needs to include**. It creates all sensor and actuator instances, initializes them, reads them cyclically and exposes the values through `give*()`/`set*()` functions. The tactics work exclusively against this interface, not against the drivers.
 
-The systemlib interface and implementation are available in the repo:
+The systemlib interface and further docs are available in the repo:
 
-- [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) and [lib/systemlib/systemlib.cpp](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.cpp) (source)
-- [lib/Move/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — complete driving API (German)
-- [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — library conventions
+- [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) — public `systemlib` interface
+- [lib/Move/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — complete driving API of the movement library
+- [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — conventions
 
 ### Sketch skeleton
 
@@ -123,10 +123,12 @@ Every board/sensor can be switched off via a flag (`1` = on, default). When off,
 
 ### Heading controller (ADRC/PID)
 
-`setupHeadingController(bool useADRC)` creates one of the two controllers; the rest of the API stays identical:
+`setupHeadingController(bool useADRC = true)` selects the controller type. ADRC is used by default; `setupHeadingController(false)` still selects PID. For both types an Instant and a Slow turn profile are created and computed in parallel:
 
-- **ADRC (default):** order `SECOND`, bandwidth `wc = 15`, observer `wo = 80` (≈ 5× `wc`), plant gain `b0 = 8` (rough estimate → adjust by testing), angle mode (shortest turn), `outputRateLimit = 6` for a gentle start.
-- **PID:** `Kp/Ki/Kd = 0.2/0/0.016` (defaults at HEAD), filtered D term, `sampleHoldDerivative` — the D term is only recomputed when a new heading value arrives from the ESP, because the measurement rate is below the controller rate.
+- **ADRC (default):** Instant profile with order `SECOND`, `wc = 15`, `wo = 80` (≈ 5× `wc`), `b0 = 8` and `outputRateLimit = 6`; Slow profile with `wc = 6`, `wo = 30` and `outputRateLimit = 3`.
+- **PID:** Instant profile with `Kp/Ki/Kd = 0.2/0/0.016`, Slow profile with `Kp = 0.08` and `outputRateLimit = 3`; the D term is filtered and, with `sampleHoldDerivative`, only recomputed when a new heading value arrives from the ESP.
+
+`moveDir()`, both `moveToPoint()` variants and `movePath()` optionally accept `Slow = true` to use the slower turn profile; without the parameter Instant still applies. An `ArrayPoint` can also select the profile via its `Slow` field. `HEADING_SLOW_WC`, `HEADING_SLOW_WO`, `HEADING_SLOW_KP` and `HEADING_SLOW_RATE` override the Slow parameters via build flags. According to the source code, the Slow values are starting points and not yet proven on the robot.
 
 The controller computes internally in radians; `setHeading()` therefore expects the target in radians.
 
@@ -143,7 +145,12 @@ if (p.Certainty > 0.5f) { /* position is trustworthy */ }
 
 ### Movement functions — the driving API
 
-The movement logic lives in `lib/Move` (class `Move`); `systemlib` exposes it through wrappers. The layers build on each other (details incl. all parameters: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md), German):
+The movement logic lives in the `lib/Move` library (class `Move`); `systemlib` owns the instance and exposes it through wrappers. When initializing, `systemlib` connects the hardware accesses for position, heading, controller output and wheel commands via `MoveHooks`. This lets `Move` implement movements, point arrays and A* path planning without accessing sensors or motor drivers directly. Details incl. all parameters: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md).
+
+``` mermaid
+--8<-- "diagrams/movement-flow.mmd"
+```
+[:material-download: download `movement-flow.mmd`](diagrams/movement-flow.mmd){: download }
 
 ```
 movePath()              path planning: A* around ball and partner
@@ -158,13 +165,16 @@ moveToPoint()           one target, speed pattern, arrival circle, angle
 setOmniWheelDir()       direction + speed + rotation → 4 motors
 ```
 
-- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow = false)`** — drives to the point while turning toward the target angle. The speed follows one of **19 speed patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); the arrival circle (`MOVE_ARRIVE_CM`, 4 cm) counts as arrived, below it a 3 cm hysteresis applies, the start is limited to 600 %/s. `Slow = true` selects the slower heading profile. Call every cycle.
-- **Point array (routes)** — list of `ArrayPoint`s (own target, own angle, own pattern, `HoldMs`, optional pass-through point `PassCm`, and a `Slow` heading-profile flag). States: `Idle → Running → Finished` (plus `Paused`); advancing on arrival circle + angle tolerance (5°) + wait time.
-- **`movePath(X, Y, Pattern, Max, Min, angle, Slow = false)`** — A* plans on a grid of **90 × 120 cells (≈ 2 cm per cell)** around ball and partner; the cell path is simplified to free straight lines, intermediate points are driven through, and only the last leg runs the pattern with arrival circle. A* uses time slices of at most `PF_SLICE_US` (150 µs) per cycle and continues in later cycles while the current route keeps running. It replans when the target or movement settings change, after an obstacle moves > 8 cm (no sooner than 50 ms), or every 300 ms while moving; after a failed search it waits 1,000 ms before retrying. A target in a blocked cell is snapped to a free cell within `PF_SNAP_RADIUS` (6 cells). If planning fails, it retries without the ball, then without obstacles, and finally — depending on `PF_FALLBACK_DIRECT` — drives straight or stands.
+- **`moveToPoint(X, Y, SpeedPattern, MaxSpeed, MinSpeed, Andrehwinkel, Slow = false)`** — drives to the point while turning toward the target angle. `Slow = true` uses the Slow instead of the Instant turn profile. The speed follows one of **19 speed patterns** (`SPattern_Linear`, `SPattern_Trapezoid`, `SPattern_LateBrake`, …); the arrival circle (`MOVE_ARRIVE_CM`, 4 cm) counts as arrived, below it a 3 cm hysteresis applies, the start is limited to 600 %/s. Call every cycle.
+- **Point array (routes)** — list of `ArrayPoint`s (own target, own angle, own pattern, `HoldMs`, optional pass-through point `PassCm` and `Slow` for the turn profile). States: `Idle → Running → Finished` (plus `Paused`); advancing on arrival circle + angle tolerance (5°) + wait time.
+- **`movePath(X, Y, Pattern, Max, Min, angle, Slow = false)`** — A* plans on a grid of **90 × 120 cells (≈ 2 cm per cell)** around ball and partner; the cell path is simplified to free straight lines, intermediate points are driven through, and only the last leg runs the pattern with arrival circle. `Slow = true` selects the Slow turn profile. A fully enclosed target is snapped to a free cell within `PF_SNAP_RADIUS` (default: 6 cells). If planning fails, it drives straight or stands — first without the ball, then without obstacles, and finally depending on `PF_FALLBACK_DIRECT`.
+- **Time-slice search:** by default A* computes at most `PF_SLICE_US` (150 µs) per cycle and continues the search in subsequent cycles; an existing route keeps being driven meanwhile. Replanning on changed target/pattern/speed, obstacle movement > 8 cm (no sooner than 50 ms) or every 300 ms while driving; after a failed search only after 1,000 ms.
 - `resetMoveProfile()` / `resetArray()` / `resetPathPlan()` reset the drive profile, the point array or everything — **call `resetPathPlan()` on every mode change**.
 - Important: `systemlib::readSensors()` calls `updateArray()`. While the pathfinder's point array is running, it overrides every direct motor command.
 
 ## Libraries in `lib/`
+
+An overview of all libraries in use (Teensy **and** ESP32) is available under [Libraries](libraries.md). The libraries living in `lib/`:
 
 | Library | Purpose |
 |---|---|
@@ -174,7 +184,7 @@ setOmniWheelDir()       direction + speed + rotation → 4 motors
 | `LineDetector` | line/field boundary detection |
 | `INA219` | main (0x40) and motor circuit (0x41) on `Wire1`, 15 A shunt |
 | `TCA9534DW` | GPIO expander: `SW_EXP`/`Button_EXP` (SwitchBoard IC1/IC2, 0x26/0x27), `Motor12_EXP`/`Motor34_EXP`/`Power_EXP` (Main IC9/IC7/IC8) |
-| `Regler` | PID/ADRC heading controller (tuning guides in the repo, German) |
+| `Regler` | PID/ADRC heading controller (tuning guides in the repo) |
 | `Cam` | camera connection |
 | `PDS` | telemetry/remote control (copy from `Robotic_PDS`, sync with `tools/sync_pds.py`) |
 | `ConfigMenu` | settings/config menu |

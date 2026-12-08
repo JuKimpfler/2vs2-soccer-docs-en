@@ -7,6 +7,7 @@ docs_dir: docs
 site_dir: site
 theme:
   name: material
+  custom_dir: overrides
   language: en
   features:
     - navigation.tabs
@@ -36,9 +37,16 @@ markdown_extensions:
   - admonition
   - attr_list
   - md_in_html
-  - pymdownx.superfences
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
   - pymdownx.details
   - pymdownx.tabbed
+  - pymdownx.snippets:
+      base_path: docs
+      check_paths: true
   - pymdownx.emoji:
       emoji_index: !!python/name:material.extensions.emoji.twemoji
       emoji_generator: !!python/name:material.extensions.emoji.to_svg
@@ -50,9 +58,12 @@ extra_css:
 nav:
   - Home: index.md
   - Architecture: architecture.md
+  - UML diagrams: uml.md
+  - Changes: changes.md
   - Teensy:
     - teensy-code.md
     - teensy-tactics.md
+  - Libraries: libraries.md
   - Sensors:
     - sensors/index.md
     - sensors/ir-ring.md
