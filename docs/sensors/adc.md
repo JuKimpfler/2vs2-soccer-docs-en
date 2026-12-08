@@ -18,7 +18,7 @@ The ADC108S102 is an **8-channel SPI ADC** (10 bit, 0–3300 mV). The Teensy boa
 | **simple** | a single CS pin | motor ADC IC10 on pin 30 (`ADC108S102_Motor_CS`) |
 | **with decoder** | 3 decoder pins + port | 6 line ADCs on the **74HC138** (decoder pins 31/32/33) |
 
-Decoder addresses 0–5 enable line ADCs 1–6, address 6 the flow mouse (PMW3389, see [PMW3389](pmw3389.md)), address 7 selects nothing.
+Decoder addresses 0–5 enable line ADCs 1–6, address 6 and 7 are unused in current operation.
 
 ## Pipelining — the main pitfall
 

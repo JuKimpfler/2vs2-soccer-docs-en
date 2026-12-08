@@ -40,23 +40,11 @@ Each sensor has its own page: hardware, bus/pins, how `systemlib` initialises an
 
     Battery and motor current/voltage; energy in Wh
 
--   :material-sonar:{ .lg .middle } **[SRF08](srf08.md)**
-
-    ---
-
-    Ultrasonic, non-blocking + median/EMA filter (currently disabled)
-
 -   :material-camera:{ .lg .middle } **[Cameras (OpenMV)](cam.md)**
 
     ---
 
     Cam1/Cam2 over UART: goal bearing in field coordinates
-
--   :material-mouse:{ .lg .middle } **[PMW3389 flow mouse](pmw3389.md)**
-
-    ---
-
-    SPI mouse on 74HC138 decoder port 6 (not included in systemlib)
 
 -   :material-compass:{ .lg .middle } **[BNO055](bno055.md)**
 
