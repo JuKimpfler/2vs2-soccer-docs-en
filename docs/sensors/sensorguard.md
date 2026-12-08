@@ -3,7 +3,7 @@
 The SensorGuard is the **time-budget and failure system** for all sensors. Idea: a blocking or defective sensor must never stall the whole cycle or take other sensors down with it. Each sensor gets a microsecond budget; if it exceeds it repeatedly, **only it** is switched off.
 
 - Board: both (Teensy *and* ESP32, same library)
-- Driver: [lib/SensorGuard](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/SensorGuard) in the esp32_code repo (identical in the teensy_code)
+- Driver: lib/SensorGuard in the esp32_code repo (identical in the teensy_code)
 
 ## Use in the main program
 

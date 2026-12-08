@@ -63,7 +63,14 @@ nav:
   - Teensy:
     - teensy-code.md
     - teensy-tactics.md
-  - Libraries: libraries.md
+  - Libraries:
+    - libraries.md
+    - libs/movement-functions.md
+    - libs/esp32-systemlib.md
+    - libs/parameters.md
+    - libs/pds.md
+    - libs/config-menu.md
+    - libs/utils.md
   - Sensors:
     - sensors/index.md
     - sensors/ir-ring.md

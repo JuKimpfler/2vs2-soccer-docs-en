@@ -3,7 +3,7 @@
 The Teensy only knows **where it wants to go** (tactics) — where it stands on the field is computed by the **ESP32**: from the four XM125 radar distances and the wheel odometry, combined in a **1D Kalman filter per axis**. The result (X/Y in cm) goes back to the Teensy via the `DataSync`.
 
 - Location in code: `systemlib.cpp` on the ESP32 (`calculatePosition`), parameters `FUS_*` in `params.h`
-- Sources: [lib/XM125](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/XM125) / [lib/RadarArray](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/RadarArray), motor currents from the Teensy via the `DataSync`
+- Sources: lib/XM125 / lib/RadarArray, motor currents from the Teensy via the `DataSync`
 
 ## Flow in `readSensors()`
 

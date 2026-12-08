@@ -1,6 +1,6 @@
 # Architecture
 
-Description strictly based on the code of the two repos [teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) and [esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code).
+Description strictly based on the code of the two repos teensy_code and esp32_code.
 
 > Detailed UML class diagrams (visibilities `+`/`-`, methods, attributes) are available on [UML diagrams](uml.md).
 

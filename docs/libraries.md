@@ -20,26 +20,26 @@ Both firmware repos are PlatformIO projects: everything under `lib/` is built au
 
 | Library | Purpose | Details |
 |---|---|---|
-| `Move` | OmniDrive movement: `setOmniWheelDir()`, `moveToPoint()` with 19 speed patterns, point arrays | [Movement functions](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) |
+| `Move` | OmniDrive movement: `setOmniWheelDir()`, `moveToPoint()` with 19 speed patterns, point arrays | [Movement functions](libs/movement-functions.md) |
 | `pathfinding` | A* path planning on a 90 × 120 cell grid, used by `movePath()` | [Teensy Code](teensy-code.md) |
-| `Regler` | heading controller: PID and ADRC, tuning guides included | [Regler](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/tree/master/lib/Regler) |
+| `Regler` | heading controller: PID and ADRC, tuning guides included | Regler |
 
 ### Communication and infrastructure
 
 | Library | Purpose | Details |
 |---|---|---|
 | `comProtokoll` | `DataSync` interface to the ESP32 | [Architecture](architecture.md) |
-| `PDS` | telemetry/remote control (copy from `Robotic_PDS`, sync with `tools/sync_pds.py`) | [PDS](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/PDS/PDS.md) |
+| `PDS` | telemetry/remote control (copy from `Robotic_PDS`, sync with `tools/sync_pds.py`) | [PDS](libs/pds.md) |
 | `SensorGuard` | time budgets per sensor; `endCycle()` switches off the culprit on cycle overrun | [SensorGuard](sensors/sensorguard.md) |
-| `Utils` | helper functions | [Utils](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Utils/Utils.md) |
+| `Utils` | helper functions | [Utils](libs/utils.md) |
 
 ### Operation
 
 | Library | Purpose | Details |
 |---|---|---|
-| `ConfigMenu` | settings/config menu on the OLED | [ConfigMenu](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/ConfigMenu/ConfigMenu.md) |
+| `ConfigMenu` | settings/config menu on the OLED | [ConfigMenu](libs/config-menu.md) |
 | `fancyBTN` | buttons `BTN1…BTN5`: double click (100 ms), long press (3 s), 8 ms debounce | [Switches & buttons](sensors/buttons.md) |
-| `include` | central parameters (`params.h`, `enum.h`) | [Parameters](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/include/params.h) |
+| `include` | central parameters (`params.h`, `enum.h`) | [Parameters](libs/parameters.md) |
 
 ### External dependencies (`platformio.ini` → `lib_deps`)
 
@@ -57,8 +57,8 @@ Both firmware repos are PlatformIO projects: everything under `lib/` is built au
 | `comProtokoll` | `DataSync` interface to the Teensy | [Architecture](architecture.md) |
 | `SensorGuard` | time budgets per sensor; switches off offenders (e.g. ESP-NOW) | [SensorGuard](sensors/sensorguard.md) |
 | `AmazingMusic` | sound output (buzzer) | — |
-| `Utils` | helper functions | [Utils](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/Utils/Utils.md) |
-| `include` | central parameters (`params.h`, `enum.h`) | [include](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/include/include.md) |
+| `Utils` | helper functions | [Utils](libs/utils.md) |
+| `include` | central parameters (`params.h`, `enum.h`) | [include](libs/parameters.md) |
 
 ### External dependencies (`platformio.ini` → `lib_deps`)
 
@@ -67,3 +67,10 @@ Both firmware repos are PlatformIO projects: everything under `lib/` is built au
 ## Present in both repos
 
 `comProtokoll`, `SensorGuard` and `Utils` exist with identical purpose in both firmware repos: `comProtokoll` carries the `DataSync` structure between Teensy and ESP32, `SensorGuard` monitors the cycle times on both boards, `Utils` bundles helper functions. When changing them, always maintain both copies.
+
+## Conventions
+
+From `lib/README` in the teensy_code repo:
+
+- **Main library:** `systemlib` — access to all sensor values and all actuators; parameters in `include`
+- **Sub libraries:** exactly 2 files (`.h` and `.cpp`), unique function names, give and set functions

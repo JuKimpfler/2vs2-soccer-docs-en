@@ -3,7 +3,7 @@
 Four Acconeer XM125 ultrasonic radar modules measure the **distance to the four boards** — front, right, back, left. From them the ESP32 computes the position on the field (see [Position fusion](fusion.md)). The ESP32 is the master of four sensors on its own I2C bus `Wire`.
 
 - Board: ESP32-S3 · Bus: I2C `Wire` · four `XM125Distance` instances inside the `RadarArray`
-- Drivers: [lib/RadarArray](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/RadarArray) and [lib/XM125](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/tree/HEAD/lib/XM125) in the esp32_code repo
+- Drivers: lib/RadarArray and lib/XM125 in the esp32_code repo
 
 ## Use in the main program
 

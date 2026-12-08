@@ -3,7 +3,7 @@
 The LineDetector converts the 48 raw voltages of the line sensors into a robust signal: **angle to the line, penetration depth, whether a line is currently visible**. It is the basis of the line guards in the tactics ("drive away from the line").
 
 - **Board:** Teensy 4.0 (but **hardware-independent** and testable on a PC: `tools/line_test`)
-- **Driver:** `lib/LineDetector/LineDetector.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/LineDetector/LineDetector.h), documentation in the repo as `LineDetector.md`
+- **Driver:** `lib/LineDetector/LineDetector.h` in the teensy_code repo, documentation in the repo as `LineDetector.md`
 - **Sensors:** 6× ADC108S102 on the 74HC138 decoder (see [ADC108S102](adc.md)) → 48 values
 
 ## Use in the main program

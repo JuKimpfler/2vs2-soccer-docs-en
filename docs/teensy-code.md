@@ -1,6 +1,6 @@
 # Teensy Code
 
-Repo: [koalas/2vs2_soccer/teensy_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code) (branch `master`)
+Repo: koalas/2vs2_soccer/teensy_code (branch `master`)
 
 PlatformIO project for the **Teensy 4.0**. This chapter covers project structure, build system, CI and the `systemlib`. The tactics themselves are described in their own chapter, [Teensy Tactics in Detail](teensy-tactics.md).
 
@@ -63,9 +63,9 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 
 The systemlib interface and further docs are available in the repo:
 
-- [lib/systemlib/systemlib.h](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/systemlib/systemlib.h) — public `systemlib` interface
-- [lib/Move/Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md) — complete driving API of the movement library
-- [lib/README](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/README) — conventions
+- lib/systemlib/systemlib.h — public `systemlib` interface
+- [lib/Move/Bewegungsfunktionen.md](libs/movement-functions.md) — complete driving API of the movement library
+- [lib/README](libraries.md#conventions) — conventions
 
 ### Sketch skeleton
 
@@ -145,7 +145,7 @@ if (p.Certainty > 0.5f) { /* position is trustworthy */ }
 
 ### Movement functions — the driving API
 
-The movement logic lives in the `lib/Move` library (class `Move`); `systemlib` owns the instance and exposes it through wrappers. When initializing, `systemlib` connects the hardware accesses for position, heading, controller output and wheel commands via `MoveHooks`. This lets `Move` implement movements, point arrays and A* path planning without accessing sensors or motor drivers directly. Details incl. all parameters: [Bewegungsfunktionen.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Move/Bewegungsfunktionen.md).
+The movement logic lives in the `lib/Move` library (class `Move`); `systemlib` owns the instance and exposes it through wrappers. When initializing, `systemlib` connects the hardware accesses for position, heading, controller output and wheel commands via `MoveHooks`. This lets `Move` implement movements, point arrays and A* path planning without accessing sensors or motor drivers directly. Details incl. all parameters: [Bewegungsfunktionen.md](libs/movement-functions.md).
 
 ``` mermaid
 --8<-- "diagrams/movement-flow.mmd"

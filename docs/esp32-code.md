@@ -1,6 +1,6 @@
 # ESP32 Code
 
-Repo: [koalas/2vs2_soccer/esp32_code](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code) (branch `master`)
+Repo: koalas/2vs2_soccer/esp32_code (branch `master`)
 
 PlatformIO project for the **Seeed XIAO ESP32-S3** (an `esp32c3` environment also exists, default is the S3).
 
@@ -120,7 +120,7 @@ The field position is **fused on the ESP32 from odometry + radar** and reported 
 
 All parameters (`FUS_*` in `params.h`) and filter details: [Sensor libraries](sensors/fusion.md).
 
-All parameters and details: [lib/systemlib/systemlib.md](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/systemlib/systemlib.md) in the esp32_code repo (sections *Position aus den Radarwerten*, *Tore*, *Certainty*, German).
+All parameters and details: [lib/systemlib/systemlib.md](libs/esp32-systemlib.md) in the esp32_code repo (sections *Position aus den Radarwerten*, *Tore*, *Certainty*, German).
 
 ## SwitchBoard, buzzer, switch
 
@@ -148,7 +148,7 @@ Details and packet format: see [Architecture](architecture.md#esp32-esp32-esp_li
 
 | Library | Purpose |
 |---|---|
-| `systemlib` | main library: initializes all sensors, computes the position ([systemlib.md in the repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/blob/master/lib/systemlib/systemlib.md), German) |
+| `systemlib` | main library: initializes all sensors, computes the position ([systemlib.md in the repo](libs/esp32-systemlib.md), German) |
 | `BNO055` | IMU (heading) |
 | `RadarArray` | 4x XM125 radar, wait-free cyclic measurement (see above) |
 | `XM125` | driver for the Acconeer XM125 radar sensor |

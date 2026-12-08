@@ -2,7 +2,7 @@
 
 Two OpenMV cameras provide the **goal bearing** (angle to the goal in the field coordinate system). This allows the tactics to align towards the goal even when the position (radar/fusion) is currently unreliable.
 
-- **Board:** Teensy 4.0 · **Bus:** 2× UART · **Driver:** `lib/Cam/Cam.h` in the [teensy_code repo](https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/blob/master/lib/Cam/Cam.h)
+- **Board:** Teensy 4.0 · **Bus:** 2× UART · **Driver:** `lib/Cam/Cam.h` in the teensy_code repo
 
 ## Use in the main program
 
