@@ -38,25 +38,13 @@ Each sensor has its own page: hardware, bus/pins, how `systemlib` initialises an
 
     ---
 
-    Battery and motor current/voltage; energy in Wh
-
--   :material-sonar:{ .lg .middle } **[SRF08](srf08.md)**
-
-    ---
-
-    Ultrasonic, non-blocking + median/EMA filter (currently disabled)
+    Current/voltage battery, motor, dribbler; energy in Wh
 
 -   :material-camera:{ .lg .middle } **[Cameras (OpenMV)](cam.md)**
 
     ---
 
     Cam1/Cam2 over UART: goal bearing in field coordinates
-
--   :material-mouse:{ .lg .middle } **[PMW3389 flow mouse](pmw3389.md)**
-
-    ---
-
-    SPI mouse on 74HC138 decoder port 6 (not included in systemlib)
 
 -   :material-compass:{ .lg .middle } **[BNO055](bno055.md)**
 
@@ -104,14 +92,14 @@ Pins and bus mapping come from `lib/include/enum.h` resp. `lib/include/params.h`
 | `ADC108S102_Motor_CS` (motor ADC IC10) | 30 |
 | 74HC138 decoder `SPI2_DEC_A/B/C` | 31 / 32 / 33 |
 
-Decoder addresses 0–5 enable line ADCs 1–6, address 6 the flow mouse, address 7 selects nothing.
+Decoder addresses 0–5 enable line ADCs 1–6, addresses 6 and 7 are unused in the current setup.
 
 ### PWM and special pins
 
 | Pin | Function |
 |---|---|
 | 2 | `MotorDR` (dribbler) |
-| 3 / 4 / 5 / 6 | `MotorVR` / `MotorHR` / `MotorHL` / `MotorVL` (PWM) |
+| 3 / 4 / 5 / 6 | `MotorVL` / `MotorHL` / `MotorVR` / `MotorHR` (PWM) |
 | 9 | `KICKER_PORT` |
 | 21 | `ROBO_ID` |
 | 22 | `RGB` |
@@ -149,6 +137,6 @@ Decoder addresses 0–5 enable line ADCs 1–6, address 6 the flow mouse, addres
 | TCA9534 SwitchBoard IC2 (buttons) | 0x27 | Wire1 | Teensy |
 | BNO055 | 0x28 | Wire | ESP32 |
 | XM125 front (`RadarVo`) | 0x55 | Wire | ESP32 |
-| XM125 right (`RadarRe`) | 0x54 | Wire | ESP32 |
-| XM125 back (`RadarHi`) | 0x53 | Wire | ESP32 |
-| XM125 left (`RadarLi`) | 0x52 | Wire | ESP32 |
+| XM125 right (`RadarRe`) | 0x57 | Wire | ESP32 |
+| XM125 back (`RadarHi`) | 0x52 | Wire | ESP32 |
+| XM125 left (`RadarLi`) | 0x54 | Wire | ESP32 |

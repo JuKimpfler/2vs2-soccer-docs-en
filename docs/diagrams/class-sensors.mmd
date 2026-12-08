@@ -1,0 +1,148 @@
+classDiagram
+    %% Both boards: lib/SensorGuard/SensorGuard.h; Teensy: lib/IR/ir_ring.h, lib/LineDetector/LineDetector.h
+    class SensorGuard {
+        +SensorGuard(name, budgetUs, strikes, retryMs, retryMaxMs)
+        +configure(name, budgetUs, strikes, retryMs, retryMaxMs) void
+        +allow() bool
+        +begin() void
+        +end(ok, setup) void
+        +disable() void
+        +active() bool
+        +disabled() bool
+        +name() const char
+        +lastUs() uint32_t
+        +maxUs() uint32_t
+        +budgetUs() uint32_t
+        +disabledCount() uint16_t
+        +strikeTotal() uint16_t
+        -_name : const char
+        -_budgetUs : uint32_t
+        -_needed : uint8_t
+        -_retryMs, _retryMaxMs, _backoff : uint32_t
+        -_disabled : bool
+        -_inCall : bool
+        -_ranCycle : bool
+        -_overCycle : bool
+        -_strikes : uint8_t
+        -_bit : uint8_t
+        -_t0, _lastUs, _maxUs, _durCycle : uint32_t
+        -_nextProbeMs, _recoveredMs : uint32_t
+        -_disabledCount, _strikeTotal : uint16_t
+        -_scheduleProbe() void
+        -_enable() void
+        -_strike() void
+        -_good(nowMs) void
+        -_newCycle() void
+    }
+
+    class SensorGuardHub {
+        +MAX_GUARDS : uint8_t
+        +SensorGuardHub(warnUs)
+        +setWarnUs(us) void
+        +setLog(p) void
+        +setProbesAllowed(on) void
+        +add(guard, bit) bool
+        +mask() uint32_t
+        +endCycle(cycleUs) void
+        +printStatus(out) void
+        +count() uint8_t
+        +at(i) SensorGuard
+        -_g : SensorGuard
+        -_n : uint8_t
+        -_warnUs : uint32_t
+        -_log : Print
+    }
+
+    class IR_ring {
+        +IR_ring(handle)
+        +read_sensor_id() uint8_t
+        +read_fw_version() Fw_version
+        +read_hw_version() Hw_version
+        +read_error_code() uint16_t
+        +read_ball_visible() bool
+        +read_ball_angle() float
+        +read_ball(angle, distance) void
+        +read_ball_distance() uint16_t
+        +read_raw_value(sensorNumber) uint16_t
+        +read_raw_values(raw) void
+        +read_calibrated_value(sensorNumber) uint16_t
+        +read_calibrated_values(calib) void
+        +read_gain(sensorNumber) uint16_t
+        +write_gain(sensorNumber, gain) void
+        +read_offset(sensorNumber) int16_t
+        +write_offset(sensorNumber, offset) void
+        +read_ball_visibility_threshold() uint16_t
+        +write_ball_visibility_threshold(threshold) void
+        +read_ir_sensor_mask() uint16_t
+        +write_ir_sensor_mask(mask) void
+        +save_calibration(saveGains, saveOffsets, saveTh) void
+        +load_calibration(saveGains, saveOffsets, saveTh) void
+        +reset_calibration(saveGains, saveOffsets, saveTh) void
+        +read_tssp() uint8_t
+        +read_tssp(tssp) void
+        +read_user_input() uint8_t
+        +read_sensor_power_supply() uint8_t
+        +write_sensor_power_supply(enableIrA, enableIrB, enableTssp) void
+        -_handle : Device_handle
+    }
+
+    class IR_Fw_version {
+        +int major
+        +int minor
+        +int patch
+    }
+
+    class IR_Hw_version {
+        <<enumeration>>
+        unknown
+        v1_0
+        v1_1
+    }
+
+    class LineDetector {
+        +N : uint8_t
+        +LineDetector()
+        +reset(keepPeak) void
+        +setGeometry(x, y) void
+        +update(v, nowUs) void
+        +result() LineResult
+        +calibrated() bool
+        +active(i) bool
+        +floorMv(i) float
+        +peakMv() float
+        +posX(i) float
+        +posY(i) float
+        -px_, py_, sinT_, cosT_ : float
+        -calibrated_ : bool
+        -floor_, minC_, mean_, m2_ : float
+        -peak_ : float
+        -state_, deb_, iso_, c_ : uint8_t
+        -mass_ : float
+        -lastUs_ : uint32_t
+        -res_ : LineResult
+        -buildGeometry() void
+        -initStep(v, nowUs) void
+        -evaluate() void
+    }
+
+    class LineResult {
+        +float angle
+        +float depth
+        +bool present
+        +uint8_t count
+    }
+
+    note for SensorGuard "Time budget per sensor: allow() - begin() - end(ok).
+    After strikes consecutive overruns ONLY this sensor is
+    switched off. Restart: retryMs, doubling up to retryMaxMs;
+    setProbesAllowed(false) blocks probes during the game."
+
+    note for LineDetector "Ring of 48 sensors. angle: -180..180 degrees, 0 = front, CW,
+    default direction of the line (escape = angle + 180). depth: 0..1.
+    Floor mean and noise are measured in the first 300 ms
+    (LINE_INIT_MS); thresholds adapt to the surface."
+
+    SensorGuardHub o-- "0..12" SensorGuard : one guard per sensor, bitfield mask()
+    IR_ring *-- IR_Fw_version
+    IR_ring --> IR_Hw_version
+    LineDetector *-- LineResult

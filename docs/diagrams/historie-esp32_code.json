@@ -1,0 +1,367 @@
+{
+  "project": "esp32_code",
+  "label": "ESP32",
+  "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/commits/master",
+  "commits": [
+    {
+      "hash": "dbd796c2",
+      "subject": "Initial commit",
+      "author": "Tobias Schauer",
+      "date": "2026-07-16",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "16aefc57",
+      "subject": "Edit README.md",
+      "author": "Julius Kimpfler",
+      "date": "2026-07-16",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "6a73d3a4",
+      "subject": "Add initial project structure with configuration and docume…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-07-16",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "ef86e3a6",
+      "subject": "Remove README files from include and lib directories",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-07-16",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "cc8746fb",
+      "subject": "new funktions",
+      "author": "Roboter AG",
+      "date": "2026-07-16",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "cf8adf9e",
+      "subject": "Add comProtokol header and implementation files, refactor m…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-28",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "5cccf894",
+      "subject": "Add AmazingMusic library implementation and example usage",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "3d57e1c0",
+      "subject": "altes programm hochgeladen",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "64402be4",
+      "subject": "alte esp bridge hochladen",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "8f17a8ca",
+      "subject": "Add esp_bridge implementation for robot data handling and c…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "fdca82de",
+      "subject": "Add CI pipeline configuration and update README with pipeli…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-30",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "7c825879",
+      "subject": "Refactor setup function to call SetupWIFI for better organi…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-30",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "aea5d351",
+      "subject": "Rename handleSerial to handleBridge for clarity and update…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-30",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "2bf8a51b",
+      "subject": "Reorganize setup function to improve clarity and maintainab…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-08-30",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "14d379cb",
+      "subject": "Enhance AmazingMusic library with additional features and i…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-10-30",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "ad878f6e",
+      "subject": "Refactor AmazingMusic library to improve tempo handling and…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-10-30",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "c94ab3bd",
+      "subject": "esp_link finished an testet",
+      "author": "JuKimpfler",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "7ece84fd",
+      "subject": "Add ComTest and music test files for initial setup and musi…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "83d1ff22",
+      "subject": "Merge: master synchronisiert",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "cd782268",
+      "subject": "starting main",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "fed51f48",
+      "subject": "starting Protokoll",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "033f19b4",
+      "subject": "Füge neue Musiknoten und verbesserte Kommunikationsfunktion…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "33ab4da9",
+      "subject": "Füge Funktionen zum Senden und Empfangen von Daten hinzu un…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "ebbcf489",
+      "subject": "Entferne doppelte Deklaration von msgIndex in comProtokol.h",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "2842d1f4",
+      "subject": "comlib finished.",
+      "author": "JuKimpfler",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "29a280da",
+      "subject": "Setup aktualisiert",
+      "author": "JuKimpfler",
+      "date": "2026-10-31",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "81b876f1",
+      "subject": "esp -> bno/radar finished",
+      "author": "JuKimpfler",
+      "date": "2026-11-01",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "384849f5",
+      "subject": "esp_teensy link testet and running",
+      "author": "JuKimpfler",
+      "date": "2026-11-02",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "767afc7c",
+      "subject": "Füge neue Musiknoten und verbesserte Kommunikationsfunktion…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-02",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "c29ea3de",
+      "subject": "Merge: master synchronisiert",
+      "author": "JuKimpfler",
+      "date": "2026-11-02",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "2fb1d343",
+      "subject": "radar setup",
+      "author": "JuKimpfler",
+      "date": "2026-11-07",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "86b13cb7",
+      "subject": "sensor guard and cycletime optimisation",
+      "author": "JuKimpfler",
+      "date": "2026-11-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "c076d34d",
+      "subject": "serial tests",
+      "author": "JuKimpfler",
+      "date": "2026-11-12",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "8ee23253",
+      "subject": "Radar-Adressen angepasst",
+      "author": "JuKimpfler",
+      "date": "2026-11-23",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "b331c4e7",
+      "subject": "Teesny to teensy link",
+      "author": "JuKimpfler",
+      "date": "2026-11-25",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "04cae65b",
+      "subject": "robot-to-robot sync an Teensy MainProgramm angepasst",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-28",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "9f58569d",
+      "subject": "Radar-Adressen angepasst",
+      "author": "JuKimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "56d92174",
+      "subject": "Merge: master synchronisiert",
+      "author": "JuKimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "6fd3db2d",
+      "subject": "Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "d5b3cf53",
+      "subject": "enum.h an Teensy angeglichen (Motor-Zuordnung MO1=VL, MO2=H…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-12-05",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    }
+  ]
+}

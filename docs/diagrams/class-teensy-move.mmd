@@ -1,0 +1,107 @@
+classDiagram
+    %% Teensy: lib/Move/Move.h + lib/pathfinding/pathfinder.h
+    class Move {
+        +hooks : MoveHooks
+        +setOmniWheelVek(vx, vy, omega) void
+        +setOmniWheelDir(directionDeg, speedPercent, omega) void
+        +moveDir(dir, speed, andrehwinkel, slow) void
+        +moveToPoint(x, y, speed, andrehwinkel, slow) void
+        +moveToPoint(x, y, speedPattern, maxSpeed, minSpeed, andrehwinkel, slow) void
+        +resetMoveProfile() void
+        +giveMoveArrived() bool
+        +giveMoveProgress() float
+        +setPointArray(points, count, loop) bool
+        +addPointToArray(x, y, andrehwinkel, speedPattern, maxSpeed, minSpeed, holdMs) bool
+        +resetArray() void
+        +startArray(restart) void
+        +pauseArray() void
+        +resumeArray() void
+        +updateArray() void
+        +giveArrayState() ArrayState
+        +giveArrayIndex() uint8_t
+        +giveArrayCount() uint8_t
+        +setPathObstacles(ballX, ballY, robotX, robotY) void
+        +movePath(x, y, speedPattern, maxSpeed, minSpeed, andrehwinkel, slow) void
+        +resetPathPlan() void
+        +givePathFound() bool
+        +givePathWaypoints() uint8_t
+        +givePathTimeUs() uint32_t
+        +updateBallPath(ballValid, ballX, ballY, partnerLinked, partnerX, partnerY) float
+    }
+
+    class ArrayPoint {
+        +uint16_t X
+        +uint16_t Y
+        +int16_t Andrehwinkel
+        +uint8_t SpeedPattern
+        +uint8_t MaxSpeed
+        +uint8_t MinSpeed
+        +uint16_t HoldMs
+        +uint8_t PassCm
+        +bool Slow
+    }
+
+    class ArrayState {
+        <<enumeration>>
+        ArrayIdle
+        ArrayRunning
+        ArrayPaused
+        ArrayFinished
+    }
+
+    class MoveHooks {
+        <<wired by systemlib::initialize()>>
+        +position() bool
+        +heading() float
+        +setHeadingRad(sollRad, slow) void
+        +headingOutput() float
+        +setWheel(wheel, speed, enable, brk) void
+    }
+
+    class pathfinder {
+        <<namespace, A* Version 2>>
+        +kFieldWidth : uint8_t
+        +kFieldHeight : uint8_t
+        +kPathMaxLength : uint16_t
+        +beginSearch(startX, startY, targetX, targetY, ballX, ballY, robotX, robotY, snapRadius) bool
+        +stepSearch(budgetUs) Status
+        +takePath(path, pathLength) bool
+        +abortSearch() void
+        +searchStatus() Status
+        +searchInfo() SearchInfo
+        +findPath(startX, startY, targetX, targetY, ballX, ballY, robotX, robotY, path, pathLength) bool
+    }
+
+    class PF_Status {
+        <<enumeration>>
+        Idle
+        Running
+        Found
+        NotFound
+    }
+
+    class PF_SearchInfo {
+        +uint16_t expanded
+        +uint16_t heapPeak
+        +uint16_t heapDrops
+        +bool budgetHit
+        +bool targetSnapped
+        +uint8_t targetX
+        +uint8_t targetY
+    }
+
+    note for Move "Time-slice principle: updateBallPath() computes at most
+    PF_SLICE_US per cycle and only when movePath() is not currently
+    using the pathfinder. Proximity to the wall slows moveDir() to 5 %."
+
+    note for pathfinder "Time-slice capable: beginSearch() + stepSearch(budgetUs).
+    Grid 90 x 120 plus border (92 x 122), PF_MAX_EXPANSIONS = 9000.
+    If the target lies in a blocked zone, the next free cell
+    within snapRadius is used."
+
+    Move *-- ArrayPoint : point list
+    Move --> ArrayState : state of the point list
+    Move ..> MoveHooks : hardware abstraction
+    Move ..> pathfinder : A* path planning
+    pathfinder --> PF_Status
+    pathfinder ..> PF_SearchInfo : diagnostics

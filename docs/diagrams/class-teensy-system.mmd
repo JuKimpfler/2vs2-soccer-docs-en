@@ -1,0 +1,133 @@
+classDiagram
+    %% Teensy: lib/systemlib/systemlib.h + lib/Move/Move.h
+    class systemlib_Teensy["systemlib (Teensy)"] {
+        -float Akku_V
+        -float Akku_I
+        -float IR_Angle
+        -float IR_Distance
+        -float IR_rawAngle
+        -float IR_rawDistance
+        -int16_t LineWinkel
+        -float LineDepth
+        -bool LinePresent
+        -bool _useADRC
+        -bool _headingSlow
+        -float ADRC_Out
+        -float PID_Out
+        -float ballPathCm
+        -uint16_t cycleTime_us
+        -uint32_t cycleOverCount
+        -uint32_t sensorMask
+        -uint32_t sensorMaskEsp
+        -bool BNO_Valid
+        -Move move
+        +initialize() void
+        +readSensors() void
+        +schuss() void
+        +kickUpdate(delay) void
+        +calibIR() void
+        +calibBNO() void
+        +enableVMOT(enable) void
+        +enableVDRIB(enable) void
+        +enableLIGHTBARRIER(enable) void
+        +enableLINE(enable) void
+        +setMotorData(ID, speed, dir, enable, brk) void
+        +setupHeadingController(useADRC) void
+        +resetHeadingController() void
+        +updateHeadingController() void
+        +updateLine() void
+        +setHeading(heading, slow) void
+        +writeIRCalibration(sensorNumber, offset, gain) void
+        +giveHeadingController() float
+        +giveHasBall() bool
+        +givePartnerLinked() bool
+        +giveTeamBallX() float
+        +giveTeamBallY() float
+        +giveTeamBallValid() bool
+        +giveBallX() float
+        +giveBallY() float
+        +giveBallPosValid() bool
+        +giveBallPathCm() float
+        +giveLineAngle() int16_t
+        +giveLineDepth() float
+        +giveLinePresent() bool
+        +giveMainVoltage() float
+        +giveMotorVoltage() float
+        +giveSensorMask() uint32_t
+        +giveSensorMaskEsp() uint32_t
+        +giveBNOValid() bool
+        +giveCycleTime_us() uint16_t
+        +printCycleStats(out, intervalMs) void
+        +Position : PositionData
+        +Ball_Position : PositionData
+        +datasync : DataSync
+        +MoDataVL : MotorData
+        +MoDataVR : MotorData
+        +MoDataHL : MotorData
+        +MoDataHR : MotorData
+        +MoDataDR : MotorData
+        +lineDet : LineDetector
+        -readIR() void
+        -readExpanders() void
+        -updateBallPath() void
+        -updateTeamBall() void
+        -updateMotors() void
+        -setupPDS() void
+        -updatePDS() void
+    }
+
+    class MotorData {
+        +uint8_t ID
+        +float Speed
+        +bool Dir
+        +bool Enable
+        +bool Break
+        +uint16_t Current
+        +float Speed_real
+        +bool Dir_real
+        +float Speed_diff
+        +bool is_running
+    }
+
+    class PositionData {
+        +float X
+        +float Y
+        +float Certainty
+        +bool XValid
+        +bool YValid
+        +bool AtGoal
+    }
+
+    class PDS_PowerDebugger["PDS (PowerDebugger)"] {
+        <<global instance PDS>>
+        +begin() void
+        +update() void
+        +plot(name, value) uint8_t
+        +plot(name, value, unit) uint8_t
+        +Channel(chn, val) void
+        +bind(chn, ptr, name) void
+        +track(name, ptr, unit) uint8_t
+        +setUnit(chn, unit) void
+        +event(name) void
+        +log(text) void
+        +warn(fmt) void
+        +param(index) float
+        +paramBool(index) bool
+        +fastParam(index) float
+        +linkOk() bool
+        +enableWatchdog(timeoutMs) void
+        +feedWatchdog() void
+        -Zeitbudget 400 us
+        -RX-Budget 1024 B
+        -emergency stop after 5 panic cycles
+    }
+
+    systemlib_Teensy *-- MotorData : 5 motors VL, VR, HL, HR, dribbler
+    systemlib_Teensy *-- PositionData : Position, Ball_Position, TeamBall
+    systemlib_Teensy *-- PDS_PowerDebugger : telemetry, channels 0-139 system
+    systemlib_Teensy *-- Move : drive logic, hooks in initialize()
+    systemlib_Teensy *-- DataSync : ESP data
+    systemlib_Teensy *-- LineDetector : line detection, 48 sensors
+    systemlib_Teensy ..> IR_ring : ball angle/distance
+    systemlib_Teensy ..> SensorGuardHub : guards, endCycle()
+    systemlib_Teensy ..> ADRC : heading controller, default

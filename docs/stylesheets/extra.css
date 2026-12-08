@@ -27,3 +27,36 @@
 .md-typeset code {
   padding: 0 0.25em;
 }
+
+/* Change history: GitGraph container, legend, notes */: GitGraph-Container, Legende, Hinweise */
+.gitgraph-container {
+  margin-bottom: 0.6rem;
+}
+.gitgraph-scroll {
+  overflow-x: auto;
+  padding-bottom: 0.4rem;
+}
+.gitgraph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0.4rem 0;
+}
+.gitgraph-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.gitgraph-legend-dot {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  display: inline-block;
+}
+.gitgraph-note {
+  font-size: 0.64rem;
+  color: var(--md-default-fg-color--light);
+}
+.gitgraph-scroll {
+  zoom: 0.85;
+}

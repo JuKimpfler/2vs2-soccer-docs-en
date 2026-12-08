@@ -1,0 +1,368 @@
+{
+  "project": "teensy_code",
+  "label": "Teensy",
+  "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/commits/master",
+  "commits": [
+    {
+      "hash": "2f90540b",
+      "subject": "Neue ConfigMenu-Bibliothek hinzugefügt und Dokumentation ak…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-17",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "62d057b1",
+      "subject": "Verbesserte Tasterauswertung und LED-Anzeige in ConfigMenu,…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-17",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "519d70a5",
+      "subject": "Ändere die Tastenbelegung für die Konfigurationssteuerung i…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-17",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "d4bfbee1",
+      "subject": "Energiemessung ergaenzt",
+      "author": "JuKimpfler",
+      "date": "2026-11-23",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "54196c5a",
+      "subject": "Merge: origin/MainProgramm -> master",
+      "author": "JuKimpfler",
+      "date": "2026-11-23",
+      "branch": "origin/MainProgramm",
+      "fork_from": "master",
+      "merge_from": "origin/MainProgramm"
+    },
+    {
+      "hash": "0ab37e66",
+      "subject": "Erweitere die Rollenerkennung und implementiere Logik für A…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-25",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "b9fb96b6",
+      "subject": "Teensy-zu-Teensy-Sync",
+      "author": "JuKimpfler",
+      "date": "2026-11-25",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "ebd90462",
+      "subject": "Korrigiere Ballposition und implementiere Getter für Ballko…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-25",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "ca377e7f",
+      "subject": "Merge: master synchronisiert",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-26",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "55a8285b",
+      "subject": "Schuss-Funktion im MainProgramm",
+      "author": "JuKimpfler",
+      "date": "2026-11-27",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "95dd3bb7",
+      "subject": "Merge: master synchronisiert",
+      "author": "JuKimpfler",
+      "date": "2026-11-27",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "09724520",
+      "subject": "Add vector direction calculation and battery path length tr…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-28",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "95038ed6",
+      "subject": "Implementiere Verteidiger-Logik und verbessere Ballanfahrts…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-28",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "1b580a35",
+      "subject": "Verbessere Logik zur Ballverarbeitung und Teamkommunikation…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-28",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "226bfdf0",
+      "subject": "Ändere die Dauer des Long-Press-Buttons von 1500 ms auf 100…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-11-28",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "affe3f00",
+      "subject": "Display-Implementierung",
+      "author": "JuKimpfler",
+      "date": "2026-11-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "95dfdad8",
+      "subject": "Merge: Mistral/display-implement -> master",
+      "author": "JuKimpfler",
+      "date": "2026-11-29",
+      "branch": "Mistral/display-implement",
+      "fork_from": "master",
+      "merge_from": "Mistral/display-implement"
+    },
+    {
+      "hash": "835e0dbd",
+      "subject": "Veraltete Dokumentation entfernen",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-01",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "ffb9c953",
+      "subject": "Merge: docs/remove-outdated -> master",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-01",
+      "branch": "docs/remove-outdated",
+      "fork_from": "master",
+      "merge_from": "docs/remove-outdated"
+    },
+    {
+      "hash": "f4f6c067",
+      "subject": "README: Satzzeichen ergaenzt (Testlauf fuer GitHub-Docs-Syn…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-01",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "0cb93ce1",
+      "subject": "lib/Move: Bewegungs-Library angelegt (moveToPoint, Speed-Pa…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "3b20633e",
+      "subject": "systemlib: Bewegung auf die Library lib/Move umgestellt (Te…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "e2a4ac3c",
+      "subject": "systemlib: Faehrfunktionen als Wrapper auf Move (Teil 2)",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "dd388ee8",
+      "subject": "systemlib: alten Fahr-Code entfernt (Teil 3)",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "5e27beb8",
+      "subject": "systemlib: Pfadplanung und alte updateBallPath()-Implementi…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "51622c02",
+      "subject": "systemlib: letzten alten Fahr-Code entfernt (Teil 5)",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "6921f652",
+      "subject": "systemlib: Leerzeilen an den Nahtstellen aufgeraeumt (Teil…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "f1d82fe6",
+      "subject": "moveToPointAvoid() in movePath() umbenannt: Aufrufer angepa…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "9c7f704f",
+      "subject": "Sim baut direkt gegen lib/Move",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "e8662e93",
+      "subject": "Doku: moveToPointAvoid in movePath umbenannt",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "0bdd3f60",
+      "subject": "Sim-Tools aktualisiert",
+      "author": "JuKimpfler",
+      "date": "2026-12-03",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "877a3dc8",
+      "subject": "Move/systemlib: Drehprofile Instant/Slow fuer die Drehregel…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "7171d4d7",
+      "subject": "systemlib: Heading-Regler mit zweitem Dreh-Profil 'Slow' (I…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "da75c3a9",
+      "subject": "Doku: Drehprofile Instant/Slow (Bewegungsfunktionen.md, Lib…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "4409a525",
+      "subject": "systemlib: Slow-Heading-Regler beim Umschalten PID <-> ADRC…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "98cc9032",
+      "subject": "Merge: vibe/drehprofile-instant-slow -> master",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "vibe/drehprofile-instant-slow",
+      "fork_from": "master",
+      "merge_from": "vibe/drehprofile-instant-slow"
+    },
+    {
+      "hash": "a0399116",
+      "subject": "systemlib: ADRC statt PID als Standard-Heading-Regler (useA…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "3d88788c",
+      "subject": "Merge: vibe/adrc-aktiv -> master",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-04",
+      "branch": "vibe/adrc-aktiv",
+      "fork_from": "master",
+      "merge_from": "vibe/adrc-aktiv"
+    },
+    {
+      "hash": "2a612b38",
+      "subject": "Motor-Zuordnung angepasst (motorne)",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "866787aa",
+      "subject": "Link Teensy<->ESP: Prioritaeten und Sendebudget statt Sofor…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-04",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    }
+  ],
+  "older_until": "2026-11-17"
+}

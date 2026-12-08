@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+
+{% block scripts %}
+  {{ super() }}
+  <script src="https://cdn.jsdelivr.net/npm/@gitgraph/js"></script>
+  <script src="{{ 'javascripts/git-history.js' | url }}"></script>
+  <script src="{{ 'javascripts/uml-download.js' | url }}"></script>
+{% endblock %}
