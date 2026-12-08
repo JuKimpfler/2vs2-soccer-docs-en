@@ -172,12 +172,10 @@ setOmniWheelDir()       direction + speed + rotation → 4 motors
 | `IR` | IR ball sensing (IR ring, 16 sensors, calibration with offset/gain) |
 | `ADC108S102` | 8-channel ADC: `ADC_Motor` (CS 30) + `ADC_Line1…6` (CS via 74HC138 on 31/32/33) |
 | `LineDetector` | line/field boundary detection |
-| `SRF08` | 4x ultrasonic (EMA 0.25, jump threshold 50 cm; `readUS()` currently commented out) |
 | `INA219` | main (0x40) and motor circuit (0x41) on `Wire1`, 15 A shunt |
 | `TCA9534DW` | GPIO expander: `SW_EXP`/`Button_EXP` (SwitchBoard IC1/IC2, 0x26/0x27), `Motor12_EXP`/`Motor34_EXP`/`Power_EXP` (Main IC9/IC7/IC8) |
 | `Regler` | PID/ADRC heading controller (tuning guides in the repo, German) |
 | `Cam` | camera connection |
-| `PMW3389` | optical flow mouse |
 | `PDS` | telemetry/remote control (copy from `Robotic_PDS`, sync with `tools/sync_pds.py`) |
 | `ConfigMenu` | settings/config menu |
 | `fancyBTN` | `BTN1…BTN5`, parameters (50, 6, 8, true) → 100 ms double click, 3 s long press, 8 ms debounce |
@@ -205,7 +203,6 @@ Additional custom targets for build + BT upload on Node1/Node2/both appear in th
 ## Known issues
 
 - `delay(debugTimeout)` is set to 0 in the init (`setDebugTimeout(0)`) — nothing blocks in game operation; adjustable for tests via `setDebugTimeout()`.
-- `readUS()` commented out → all `giveUS_*()` return 0.
 - IR raw-data output disabled via `#if false`; the distance conversion exists (`xAusY`/LUT), see [Sensor libraries](sensors/ir-ring.md).
 - Controllers are created with `new` and never freed.
 - `MotorData::Break`, `Dir_real`, `Speed_diff`, `is_running` are never evaluated; the dribbler is not driven in `updateMotors()`.

@@ -65,7 +65,7 @@ The Teensy uses this to e.g. blank a lost radar axis in the [position fusion](fu
 
 - **Budgets are not a timeout mechanism** — a blocking I2C call is not interrupted, but evaluated *afterwards*. The buses are therefore additionally protected by library timeouts.
 - **Cache behaviour:** after shutdown the driver keeps delivering the **last valid** values — the tactics see no jump to 0. Therefore always also mind the masks.
-- Decoder port 7 of the 74HC138 enables **nothing** — it is used to NOT address the mouse (see [PMW3389](pmw3389.md)).
+- Decoder port 7 of the 74HC138 enables **nothing**.
 
 ## Further reading
 
