@@ -4,123 +4,6 @@
   "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/commits/master",
   "commits": [
     {
-      "hash": "2f90540b",
-      "subject": "Neue ConfigMenu-Bibliothek hinzugefügt und Dokumentation ak…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-17",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "62d057b1",
-      "subject": "Verbesserte Tasterauswertung und LED-Anzeige in ConfigMenu,…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-17",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "519d70a5",
-      "subject": "Ändere die Tastenbelegung für die Konfigurationssteuerung i…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-17",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "d4bfbee1",
-      "subject": "Energiemessung ergaenzt",
-      "author": "JuKimpfler",
-      "date": "2026-11-23",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "54196c5a",
-      "subject": "Merge: origin/MainProgramm -> master",
-      "author": "JuKimpfler",
-      "date": "2026-11-23",
-      "branch": "origin/MainProgramm",
-      "fork_from": "master",
-      "merge_from": "origin/MainProgramm"
-    },
-    {
-      "hash": "0ab37e66",
-      "subject": "Erweitere die Rollenerkennung und implementiere Logik für A…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-25",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "b9fb96b6",
-      "subject": "Teensy-zu-Teensy-Sync",
-      "author": "JuKimpfler",
-      "date": "2026-11-25",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "ebd90462",
-      "subject": "Korrigiere Ballposition und implementiere Getter für Ballko…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-25",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "ca377e7f",
-      "subject": "Merge: master synchronisiert",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-26",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "55a8285b",
-      "subject": "Schuss-Funktion im MainProgramm",
-      "author": "JuKimpfler",
-      "date": "2026-11-27",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "95dd3bb7",
-      "subject": "Merge: master synchronisiert",
-      "author": "JuKimpfler",
-      "date": "2026-11-27",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "09724520",
-      "subject": "Add vector direction calculation and battery path length tr…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-28",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "95038ed6",
-      "subject": "Implementiere Verteidiger-Logik und verbessere Ballanfahrts…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-28",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
       "hash": "1b580a35",
       "subject": "Verbessere Logik zur Ballverarbeitung und Teamkommunikation…",
       "author": "Tobias Schauer HOME",
@@ -362,7 +245,124 @@
       "branch": "master",
       "fork_from": null,
       "merge_from": null
+    },
+    {
+      "hash": "2852a120",
+      "subject": "Test-Main (src/test.cpp) mit Schaltermodi + Radar-Kanaele i…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "1b41a208",
+      "subject": "Doku: Radar-Kanaele 140-155, Sketch-Basis 156, Schalterbele…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "0962b0b4",
+      "subject": "test: SW2 ist Motor-Enable (Kill in updateMotors) -- Modi a…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "10d4790a",
+      "subject": "test/systemlib: Kp=0 aus der GUI nicht uebernehmen (sonst D…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "c4b7c9d2",
+      "subject": "Move: Fahrwinkel-Umrechnung um 90 Grad entdreht (fahrenheit…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "025be97d",
+      "subject": "Move: vy-Vorzeichen korrigiert ((sin, cos) statt (sin, -cos…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "db29bb3f",
+      "subject": "PID: Referenzpunkt unterkritisch (Kp=1, Kd=1 als Defaults i…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "20ad1a97",
+      "subject": "Move/params: Vorzeichen-Schalter MOVE_VY_SIGN und MOVE_OMEG…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "5d4d1a6c",
+      "subject": "test: SW5 = Motor-Test -- Taster 1/2/3/5 treiben einzeln HR…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "827007d4",
+      "subject": "Merge: AI/test-grundtest-radar-pds -> master",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "AI/test-grundtest-radar-pds",
+      "fork_from": "master",
+      "merge_from": "AI/test-grundtest-radar-pds"
+    },
+    {
+      "hash": "358b1ce6",
+      "subject": "test: Motor-Test -- Taster sind aktiv-LOW, Logik invertiert…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "9534bc56",
+      "subject": "params: MOVE_OMEGA_SIGN +1 -- Omega-Anteil war invertiert,…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "d9d72b0e",
+      "subject": "Merge: origin/AI/pid-omega-vorzeichen -> master",
+      "author": "JuKimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": "origin/AI/pid-omega-vorzeichen"
     }
   ],
-  "older_until": "2026-11-17"
+  "older_until": "2026-11-28"
 }
