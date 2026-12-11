@@ -78,6 +78,14 @@ void DataSync::begin() {
   serialLink.addFloat(31,BatteryVoltage2,SYNC_RECEIVE);
   serialLink.addFloat(32,BallPath, SYNC_SEND, 1.0f, SYNC_PRIO_NORMAL);        // Schwelle 1 cm
   serialLink.addFloat(33,BallPath2,SYNC_RECEIVE);
+  // Radar-Messwerte vom ESP (IDs 34..49): je Sensor Dist, Staerke, Peaks, OK.
+  // Index = RadarPos: 0 = Vo (vorne), 1 = Re (rechts), 2 = Hi (hinten), 3 = Li (links).
+  for (uint8_t i = 0; i < 4; i++) {
+    serialLink.addInt  (34 + i, Radar_Dist[i],     SYNC_RECEIVE);
+    serialLink.addInt  (38 + i, Radar_Strenght[i], SYNC_RECEIVE);
+    serialLink.addInt  (42 + i, Radar_Peaks[i],    SYNC_RECEIVE);
+    serialLink.addBool (46 + i, Radar_Con[i],      SYNC_RECEIVE);
+  }
   serialLink.setTxRate(LINK_TX_RATE_BPS, LINK_TX_BURST);
   serialLink.begin();
 }

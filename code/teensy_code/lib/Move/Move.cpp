@@ -1231,7 +1231,9 @@ void Move::setOmniWheelVek(float vx, float vy, float omega)
     static const float wheelAngles[4] = {45, 315, 135, 225};
     for (int i = 0; i < 4; ++i)
     {
-        w[i] = -sinf(wheelAngles[i] * DEG_TO_RAD) * -vx + cosf(wheelAngles[i] * DEG_TO_RAD) * vy + omega;
+        // MOVE_OMEGA_SIGN (params.h): das Vorzeichen, mit dem der Drehanteil
+        // gegen den BNO-Heading wirkt -- falsch herum laeuft der Regler davon.
+        w[i] = -sinf(wheelAngles[i] * DEG_TO_RAD) * -vx + cosf(wheelAngles[i] * DEG_TO_RAD) * vy + MOVE_OMEGA_SIGN * omega;
         w[i] = constrain(w[i], -100, 100);
     }
     hooks.setWheel(0, (int8_t)w[0], true, false);
@@ -1253,12 +1255,16 @@ void Move::setOmniWheelDir(float directionDeg, uint8_t speedPercent, float omega
     float directionRad = directionDeg * DEG_TO_RAD;
     float speedNorm = speedPercent / 100.0f; // 0..1
 
-    float vx = cosf(directionRad) * speedNorm * 100;
-    float vy = sinf(directionRad) * speedNorm * 100;
+    // Fahrtrichtung 0 Grad = +Y (vorne), positiv = gegen den Uhrzeigersinn.
+    // Der Mix unten antwortet gespiegelt (vx wirkt nach RECHTS statt nach
+    // links): am Roboter nachgemessen -- (vx, vy) = (cos, sin) fuhr 90 Grad
+    // nach links, (sin, -cos) rueckwaerts, (sin, cos) faehrt den Winkel.
+    float vx = sinf(directionRad) * speedNorm * 100;
+    float vy = MOVE_VY_SIGN * cosf(directionRad) * speedNorm * 100;
 
     for (int i = 0; i < 4; ++i)
     {
-        w[i] = -sinf(wheelAngles[i] * DEG_TO_RAD) * -vx + cosf(wheelAngles[i] * DEG_TO_RAD) * vy + omega;
+        w[i] = -sinf(wheelAngles[i] * DEG_TO_RAD) * -vx + cosf(wheelAngles[i] * DEG_TO_RAD) * vy + MOVE_OMEGA_SIGN * omega;
         w[i] = constrain(w[i], -100, 100);
     }
 

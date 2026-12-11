@@ -49,8 +49,8 @@
 //           "toggle" | "button"      (Bools; button + momentary = Taster)
 
 static const ParamDef PARAM_SLOW_FLOATS[] = {
-     {  0, "PID_P",  "slider",   0.0f,  10.0f, 0.05f,  2.5f, "Regler" },
-     {  1, "PID_D",  "slider",   0.0f,   5.0f, 0.01f,  0.2f, "Regler" },
+     {  0, "PID_P",  "slider",   0.0f,  10.0f, 0.05f,  1.0f, "Regler" },
+     {  1, "PID_D",  "slider",   0.0f,   5.0f, 0.01f,  1.0f, "Regler" },
      {  2, "Multi",  "slider",   0.0f,   5.0f, 0.01f,  0.8f, "Regler" },
 };
 static constexpr size_t PARAM_SLOW_FLOATS_COUNT =
@@ -244,6 +244,9 @@ static const OverlayDef CHANNEL_OVERLAYS[] = {
     PDS_TABELLE(ANS_MAIN, "System",
         PDS_S(PDS_CH_TIMER) "," PDS_S(PDS_CH_ZYKLUS_MS) "," PDS_S(PDS_CH_ZYKLUS_US) ","
         PDS_S(PDS_CH_ZYKLUS_ZU_LANG) "-" PDS_S(PDS_CH_ESP_ZYKLUS_US) "," PDS_S(PDS_CH_CPU_TEMP)),
+    PDS_TABELLE(ANS_MAIN, "Radar (ESP)",
+        PDS_S(PDS_CH_RADAR_DIST) "-" PDS_S(PDS_CH_RADAR_LETZTER)),
+
 
 
     // ──────────────────────────────────────────────────────────────────────

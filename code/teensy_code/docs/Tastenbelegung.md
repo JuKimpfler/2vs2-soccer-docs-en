@@ -13,24 +13,30 @@
 
 ## Switchboard
 
-| Button Nr | Single Click | Double Click | long Click|
-|---|---|---|---|
-| 1 | Autoposition | StartIRCalibration | StartLineCalibration |
-| 2 | CamCalibration | - | - |
-| 3 | CycleConfig | Decrease (−) | Increase (+) |
-| 4 | - | - | - |
-| 5 | - | - | - |
+Belegung der Schalter im Test-Sketch `src/test.cpp`:
 
 | Switch Nr | I | O |
 |---|---|---|
-| Main | Allow robot to move | Do NOT allow robot to move |
+| START (Kippschalter) | Freigabe für die Test-Modi | Motoren stehen |
 | RCJ Module | Start Game Loop | Start Paused Game Loop |
 | RCJ Disable | Ignore RCJ Module | Use RCJ Module |
-| 1 | - | - |
-| 2 | - | - |
-| 3 | - | - |
-| 4 | - | - |
-| 5 | - | - |
+| 1 | PID-Test: Heading 0° halten (von Hand stoerbar) | - |
+| 2 | Motor-Enable: Motoren freigegeben | Kill: Motoren aus (systemlib::updateMotors) |
+| 3 | Gerade ausfahren mit Heading-PID | - |
+| 4 | Position fahren: Feldmitte anfahren | - |
+| 5 | Motor-Test: Taster 1/2/3/5 treiben HR/HL/VL/VR (halten) | - |
+
+| Button Nr | Single Click | Double Click | long Click|
+|---|---|---|---|
+| 1 | - | - | - |
+| 2 | - | - | - |
+| 3 | - | - | - |
+| 4 | - | - | - |
+| 5 | - | - | - |
+
+Im Motor-Test (SW5) treiben die gehaltenen Taster einzeln einen Motor:
+BTN1 = HR, BTN2 = HL, BTN3 = VL, BTN5 = VR (BTN4 ohne Funktion).
+Die Taster sind aktiv-LOW: gedrueckt = 0 (daher die Invertierung im Sketch).
 
 ## Config-Anzeige (NeoPixel)
 

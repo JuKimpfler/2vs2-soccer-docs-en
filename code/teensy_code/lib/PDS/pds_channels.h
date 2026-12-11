@@ -22,14 +22,15 @@
  *  ── Aufteilung ──────────────────────────────────────────────────────────
  *      0 ..  15   System, Versorgung, Ball
  *     16 ..  19   Feldposition
- *     20 ..  35   Motoren (Ist, Soll, Strom) + Schalter der Main-Platine
+ *     20 ..  35   Motoren (Ist, Soll, Strom), Schalter der Main-Platine
  *     36 ..  49   Kameras, Lichtschranke, Linie (Ergebnis), Feldansicht
- *     50 ..  97   Liniensensoren 1..48 (98/99 Reserve)
- *    100 .. 115   IR-Ring, Rohwerte 1..16
- *    116 .. 123   IR-Ring, TSSP 1..8
+ *     50 ..  97   Liniensensoren 1 – 48 (98/99 Reserve)
+ *    100 .. 115   IR-Ring, Rohwerte 1 – 16
+ *    116 .. 123   IR-Ring, TSSP 1 – 8
  *    124 .. 138   SwitchBoard
- *    140 .. 193   frei fuer den Sketch: PDS.plot() / PDS.track()
- *                 (-DPDS_AUTO_CHANNEL_BASE=140 in platformio.ini)
+ *    140 .. 155   Radar (Werte kommen per SerialSync vom ESP32)
+ *    156 .. 193   frei fuer den Sketch: PDS.plot() / PDS.track()
+ *                 (-DPDS_AUTO_CHANNEL_BASE=156 in platformio.ini)
  *    194 .. 199   PDS.enableSelfDiagnostics(), falls benutzt
  * ============================================================ */
 
@@ -69,8 +70,8 @@
 #define PDS_CH_MOTOR_SOLL_HR    27
 #define PDS_CH_MOTOR_SOLL_DR    28   // %     Dribbler
 #define PDS_CH_MOTOR_GESPERRT   29   // 0/1   Kill-Schalter bzw. SwitchBoard fehlt
-#define PDS_CH_MAIN_SW1         30   // 0/1   SWITCH1 der Main-Platine (IC7 P6)
-#define PDS_CH_MAIN_BTN1        31   // 0/1   BUTTON1 der Main-Platine (IC7 P7)
+#define PDS_CH_MAIN_SW1         30   // 0/1   SWITCH1, Motor-Expander IC7 P6
+#define PDS_CH_MAIN_BTN1        31   // 0/1   BUTTON1, Motor-Expander IC7 P7
 #define PDS_CH_MOTOR_STROM_VL   32   //       Rueckmeldung ESCON (Strom)
 #define PDS_CH_MOTOR_STROM_VR   33
 #define PDS_CH_MOTOR_STROM_HL   34
@@ -131,10 +132,20 @@
 #define PDS_CH_RCJ_DISABLE     137   // 0/1   Schiebeschalter "Disable"
 #define PDS_CH_SW_GUELTIG      138   // 0/1   SwitchBoard-Daten gueltig
 
+// ── Radar (XM125, Werte kommen per SerialSync vom ESP32) ──────────────────
+//  Je Einbauposition ein 4er-Block, Reihenfolge wie RadarPos in
+//  lib/RadarArray auf dem ESP: 1 = Vo (vorne), 2 = Re (rechts),
+//  3 = Hi (hinten), 4 = Li (links).
+#define PDS_CH_RADAR_DIST      140   // Radar_Dist_Vo .. _Li, Peak 0 (Counts, KEIN mm)
+#define PDS_CH_RADAR_STAERKE   144   // Radar_Staerke_Vo .. _Li [mdB]
+#define PDS_CH_RADAR_PEAKS     148   // Radar_Peaks_Vo .. _Li (0 = nichts gesehen)
+#define PDS_CH_RADAR_OK        152   // Radar_OK_Vo .. _Li (Sensor antwortet)
+#define PDS_CH_RADAR_LETZTER   155
+
 // ── Sketch ────────────────────────────────────────────────────────────────
 //  Erster freier Kanal. Muss zu -DPDS_AUTO_CHANNEL_BASE in platformio.ini
 //  passen (setupPDS() prueft das beim Uebersetzen).
-#define PDS_CH_SKETCH_ERSTER   140
+#define PDS_CH_SKETCH_ERSTER   156
 
 
 // ── Kanalnummer als Text ──────────────────────────────────────────────────

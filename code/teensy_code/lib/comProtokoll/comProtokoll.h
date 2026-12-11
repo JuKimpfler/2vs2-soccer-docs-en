@@ -62,6 +62,12 @@ public:
   float BatteryVoltage2; // V, Akkuspannung des anderen Roboters
   float BallPath2 = -1.0f; // cm, Pfadlaenge des anderen Roboters zum Ball, -1 = unbekannt (auch: noch nie empfangen)
 
+  // ── Radar (XM125) vom ESP: Index = RadarPos (RadarVo=0, RadarRe=1, RadarHi=2, RadarLi=3) ──
+  int32_t Radar_Dist[4];     // Peak 0, Counts (KEIN mm, siehe lib/XM125 auf dem ESP), alpha-beta-gefiltert
+  int32_t Radar_Strenght[4]; // Signalstaerke von Peak 0 [mdB]
+  int32_t Radar_Peaks[4];    // Anzahl erkannter Peaks (0 = nichts gesehen)
+  bool Radar_Con[4];         // true = Sensor antwortet und ist konfiguriert
+
 private:
   void clearUartErrors();
 };

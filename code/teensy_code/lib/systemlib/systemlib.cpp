@@ -523,6 +523,23 @@ void systemlib::setupPDS(void)
     PDS.bind("RCJ_Disable", &RCJ_Disable, PDS_CH_RCJ_DISABLE);
     PDS.bind("SW_gueltig", &pds.swGueltig, PDS_CH_SW_GUELTIG);
 
+    /* ---- Radar (Messwerte kommen per SerialSync vom ESP32) -------------- */
+    // Reihenfolge wie RadarPos in lib/RadarArray auf dem ESP:
+    // Vo (vorne), Re (rechts), Hi (hinten), Li (links).
+    static const char *const radarPos[4] = {"Vo", "Re", "Hi", "Li"};
+    char name[CHANNEL_NAME_MAXLEN];
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        snprintf(name, sizeof(name), "Radar_Dist_%s", radarPos[i]);
+        PDS.bind(name, &datasync.Radar_Dist[i], PDS_CH_RADAR_DIST + i, "cts");
+        snprintf(name, sizeof(name), "Radar_Staerke_%s", radarPos[i]);
+        PDS.bind(name, &datasync.Radar_Strenght[i], PDS_CH_RADAR_STAERKE + i, "mdB");
+        snprintf(name, sizeof(name), "Radar_Peaks_%s", radarPos[i]);
+        PDS.bind(name, &datasync.Radar_Peaks[i], PDS_CH_RADAR_PEAKS + i);
+        snprintf(name, sizeof(name), "Radar_OK_%s", radarPos[i]);
+        PDS.bind(name, &datasync.Radar_Con[i], PDS_CH_RADAR_OK + i);
+    }
+
 #endif // D_Mode_Test
 }
 
@@ -1338,9 +1355,12 @@ void systemlib::setupHeadingController(bool useADRC)
         cfgP.dtMax = 0.03f;   // 30 ms -- deckelt Ausreisser, falls das
                               // Hauptprogramm mal laenger braucht
 
-        cfgP.Kp = 0.2; // Start: nur P, dann I/D schrittweise zuschalten
+        cfgP.Kp = 1.0f; // Referenzpunkt "unterkritisch": Kp=1 mit Kd=1 (GUI-Defaults,
+                        // lib/PDS/param_config.json) gibt einen gedämpften Schwinger
+                        // statt des frueheren Nachziehens (2.5/0.2 war ungedämpft).
+                        // Mehr Kp = strenger, mehr Kd = ruhiger.
         cfgP.Ki = 0;
-        cfgP.Kd = 0.016f;
+        cfgP.Kd = 1.0f;
 
         cfgP.uMin = -1.0f;
         cfgP.uMax = 1.0f;

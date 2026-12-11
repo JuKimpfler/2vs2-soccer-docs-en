@@ -43,10 +43,11 @@ Editor verschobene Overlays. Was bleiben soll, gehört in `channel_config.h`.
 | **100 – 115** | IR-Ring, Rohwerte 1 – 16 |
 | **116 – 123** | IR-Ring, TSSP 1 – 8 |
 | **124 – 138** | SwitchBoard |
-| **140 – 193** | der Sketch: `PDS.plot()` / `PDS.track()` |
+| **140 – 155** | Radar (Werte kommen per SerialSync vom ESP32) |
+| **156 – 193** | der Sketch: `PDS.plot()` / `PDS.track()` |
 | 194 – 199 | `PDS.enableSelfDiagnostics()`, falls benutzt |
 
-Dass der Sketch erst bei 140 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=140` in
+Dass der Sketch erst bei 156 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=156` in
 [`platformio.ini`](../platformio.ini). Ein kleinerer Wert bricht den Build ab
 (`static_assert` vor `setupPDS()`).
 
@@ -111,7 +112,7 @@ Dass der Sketch erst bei 140 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=140` in
 
 * Linie: L1 sitzt mittig oben, danach im Uhrzeigersinn, 7,5° je Sensor.
   Die Platine hat 6 ADCs × 8 Kanäle = **48** Sensoren.
-* IR-Ring: IR1 sitzt rechts neben „mittig oben“ (11,25°), danach im
+* IR-Ring: IR1 sitzt rechts neben „mittig oben" (11,25°), danach im
   Uhrzeigersinn, 22,5° je Sensor.
 
 **IR-Rohwerte kosten Zeit.** Im Spiel liest `readIR()` nur Winkel und Abstand.
@@ -135,8 +136,26 @@ Roboter nicht: `PDS_BALL_DIST_TO_CM` / `PDS_BALL_ANGLE_SIGN` in `systemlib.cpp`.
 | `130`–`134` | BTN1 … BTN5 | fancyBTN-Statuscode, 0 = losgelassen |
 | `135` | RCJ | Startsignal des RCJ-Moduls |
 | `136` | RCJ_erkannt | RCJ-Modul steckt |
-| `137` | RCJ_Disable | Schiebeschalter „Disable“ |
+| `137` | RCJ_Disable | Schiebeschalter „Disable" |
 | `138` | SW_gueltig | SwitchBoard-Daten gültig (ESP-Link steht) |
+
+### Radar
+
+Die vier XM125-Sensoren hängen am ESP32. Ihre Messwerte kommen per SerialSync
+(IDs 34–49, `lib/comProtokoll` auf beiden Controllern) an den Teensy und liegen
+einzeln auf eigenen Kanälen. Je Sensor vier Kanäle; die Reihenfolge der Sensoren
+ist wie `RadarPos` in `lib/RadarArray` auf dem ESP: Vo (vorne), Re (rechts),
+Hi (hinten), Li (links).
+
+| Kanal | Name | Einheit | Quelle |
+|---|---|---|---|
+| `140`–`143` | Radar_Dist_Vo … _Li | Counts | `Radar[pos].Dist`, Peak 0, gefiltert (kein mm, siehe lib/XM125) |
+| `144`–`147` | Radar_Staerke_Vo … _Li | mdB | `Radar[pos].Strenght`, Signalstärke von Peak 0 |
+| `148`–`151` | Radar_Peaks_Vo … _Li | – | `Radar[pos].Peaks`, 0 = nichts gesehen |
+| `152`–`155` | Radar_OK_Vo … _Li | 0/1 | `Radar[pos].isCon`, Sensor antwortet und ist konfiguriert |
+
+Die Tabelle „Radar (ESP)" hängt in der Main-Ansicht (`channel_config.h`);
+gebunden werden die Kanäle in `systemlib::setupPDS()`.
 
 ### Eigene Werte dazunehmen
 
@@ -147,7 +166,7 @@ PDS.track("Fahrt_Winkel", &angle, "°");   // einmal in setup(), Zeiger gebunden
 PDS.plot("Ball_X", ballX);                // direkt im loop()
 ```
 
-Die Kanalnummer vergibt PDS selbst (ab 140), der Name geht automatisch an die
+Die Kanalnummer vergibt PDS selbst (ab 156), der Name geht automatisch an die
 GUI. Soll ein Wert in eine Ansicht: Nummer in `pds_channels.h` eintragen, in
 `setupPDS()` binden, in `channel_config.h` anzeigen.
 
@@ -160,7 +179,7 @@ je Platine eine Ansicht mit ihrem Bild (`bild/BildN.png` im PDS-Repo):
 
 | Nr. | Ansicht | Bild | Auf dem Bild | Spalte daneben |
 |---|---|---|---|---|
-| 1 | Main-Platine | Bild1 | Akku, VMOT, Teensy, BNO055, ESP32, Schalter, Kameras, Lichtschranke, Statusblock | Zeiger Akku/VMOT, Drehanzeigen Soll + Ist je Rad und Dribbler, Tabellen |
+| 1 | Main-Platine | Bild1 | Akku, VMOT, Teensy, BNO055, ESP32, Schalter, Kameras, Lichtschranke, Statusblock | Zeiger Akku/VMOT, Drehanzeigen Soll + Ist je Rad und Dribbler, Tabellen (Motorstrom, System, Radar) |
 | 2 | Linie | Bild2 | 48 Rohwerte an den Sensoren (gelb über der Schwelle), Ergebnis in der Mitte | Vektor, Tabellen |
 | 3 | IR-Ring | Bild3 | 16 Rohwerte (orange mit steigendem Wert), 8 TSSP, Ball in der Mitte | Vektor, Tabellen |
 | 4 | SwitchBoard | Bild4 | Start, Taster 1–5, Schalter 1–5, RCJ | Tabellen |
@@ -174,7 +193,7 @@ Die Liniensensoren sitzen enger, als eine Zahl breit ist. Ihre Werte stehen
 deshalb abwechselnd außen (ungerade Nummern) und innen (gerade) neben dem
 Sensor. Die Punkte sind aus `Bild2.png` vermessen.
 
-> Die Schwelle für „gelb“ steht als `LINIE_SCHWELLE` in `channel_config.h`
+> Die Schwelle für „gelb" steht als `LINIE_SCHWELLE` in `channel_config.h`
 > Der Detektor arbeitet inzwischen mit dynamischen Schwellen je Sensor (`lib/LineDetector`); die PDS-Faerbung
 > ist nur noch ein fester Richtwert und zeigt nicht mehr exakt, was der Detektor als Linie wertet.
 

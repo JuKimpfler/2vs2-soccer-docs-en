@@ -47,6 +47,23 @@ static constexpr float POS_FIELD_Y_CM = 243.0f; ///< Laenge: Wand am eigenen Tor
 #ifndef SW_FAILSAFE_KILL
 #define SW_FAILSAFE_KILL 1       // 1 = Motoren stoppen, solange ESP-Link fehlt oder der ESP das SwitchBoard nicht lesen kann
 #endif
+
+// ── Fahr-Vorzeichen (am Roboter nachmessen, wirken in lib/Move/Move.cpp) ─────
+// MOVE_VY_SIGN: -1 setzen, wenn der Roboter RUECKWAERTS faehrt, wo er vorne
+//               fahren soll (SW2 "gerade ausfahren").
+// MOVE_OMEGA_SIGN: Vorzeichen des Drehanteils im Rad-Mix (Move.cpp). Am
+//               Roboter nachgemessen (Motor-Test, SW5): eine Drehung im
+//               Uhrzeigersinn (von oben) erhoht den BNO-OrbitDir, und der
+//               unveraenderte Omega-Anteil (+1) dreht in dieselbe Richtung.
+//               Der PID-Ausgang (error = soll - ist) muss deshalb mit +1 in
+//               den Mix; -1 invertiert die Regelung -> der Heading-Regler
+//               laeuft davon (SW1: Roboter dreht vom Sollwinkel weg).
+#ifndef MOVE_VY_SIGN
+#define MOVE_VY_SIGN 1
+#endif
+#ifndef MOVE_OMEGA_SIGN
+#define MOVE_OMEGA_SIGN 1
+#endif
 #ifndef SYS_EN_SWITCHBOARD
 #define SYS_EN_SWITCHBOARD 1 // SwitchBoard: Schalter, Taster, Start, RCJ-Modul
 #endif
