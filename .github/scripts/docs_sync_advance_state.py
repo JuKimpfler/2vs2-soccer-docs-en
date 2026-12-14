@@ -24,13 +24,14 @@ def parse_ts(value):
     return datetime.fromisoformat(value.replace("Z", "+00:00"))
 
 
-def pr_body():
+def pr_context():
     event_path = os.environ.get("GITHUB_EVENT_PATH")
     if event_path:
         event = json.loads(Path(event_path).read_text(encoding="utf-8"))
         body = (event.get("pull_request") or {}).get("body") or ""
+        number = (event.get("pull_request") or {}).get("number")
         if body:
-            return body
+            return body, number
 
     pr_number = os.environ.get("PR_NUMBER")
     repo = os.environ.get("GITHUB_REPOSITORY")
@@ -41,14 +42,40 @@ def pr_body():
             text=True,
             check=True,
         )
-        return result.stdout
+        return result.stdout, int(pr_number)
 
     print("FEHLER: Weder GITHUB_EVENT_PATH noch PR_NUMBER verfuegbar.", file=sys.stderr)
     sys.exit(1)
 
 
+def close_docs_sync_issues(pr_number):
+    repo = os.environ.get("GITHUB_REPOSITORY")
+    if not repo:
+        return
+    listing = subprocess.run(
+        ["gh", "api", f"repos/{repo}/issues", "-X", "GET",
+         "-f", "labels=docs-sync", "-f", "state=open", "-f", "per_page=50",
+         "--jq", r'[.[] | select(.pull_request == null) | "\(.number)|\(.title)"]'],
+        capture_output=True,
+        text=True,
+    )
+    if listing.returncode != 0 or not listing.stdout.strip():
+        return
+    for line in listing.stdout.strip().splitlines():
+        issue_number, _, issue_title = line.partition("|")
+        subprocess.run(
+            ["gh", "issue", "close", issue_number, "--repo", repo,
+             "--comment", (
+                 f"Der zugehoerige [docs-sync]-PR #{pr_number} wurde gemerged. "
+                 f"Issue „{issue_title}“ geschlossen, damit der naechste Sync-Lauf nicht blockiert wird."
+             )],
+            check=False,
+        )
+        print(f"Issue #{issue_number} geschlossen.")
+
+
 def main():
-    body = pr_body()
+    body, pr_number = pr_context()
     match = META_PATTERN.search(body)
     if not match:
         print("FEHLER: Kein DOCS_SYNC_META-Block im PR-Body gefunden. State wurde NICHT advanceiert.", file=sys.stderr)
@@ -72,6 +99,8 @@ def main():
 
     if not changed:
         print("State ist bereits aktuell - nichts zu tun.")
+        if pr_number:
+            close_docs_sync_issues(pr_number)
         return
 
     STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
@@ -83,6 +112,8 @@ def main():
     diff = subprocess.run(["git", "status", "--porcelain", "--", str(STATE_PATH)], capture_output=True, text=True, check=True).stdout.strip()
     if not diff:
         print("State unveraendert - kein Commit noetig.")
+        if pr_number:
+            close_docs_sync_issues(pr_number)
         return
 
     shas = state.get("last_synced_shas", {})
@@ -90,6 +121,8 @@ def main():
     subprocess.run(["git", "commit", "-m", f"[docs-sync] state nach Merge advanceiert ({summary})"], check=True)
     subprocess.run(["git", "push", "origin", "HEAD:main"], check=True)
     print(f"State advanceiert: {summary}")
+    if pr_number:
+        close_docs_sync_issues(pr_number)
 
 
 if __name__ == "__main__":

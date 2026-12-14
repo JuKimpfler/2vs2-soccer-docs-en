@@ -1,8 +1,11 @@
 {
   "last_synced_at": {
-    "teensy_code": "2026-12-01T11:56:03Z",
-    "esp32_code": "2026-12-01T11:56:03Z"
+    "teensy_code": "2026-12-04T18:33:11.000+01:00",
+    "esp32_code": "2026-12-05T16:19:18.000+01:00"
   },
-  "last_synced_shas": {},
+  "last_synced_shas": {
+    "teensy_code": "866787aaf7a7691d8bc87ddc204aa2f3d76399d5",
+    "esp32_code": "d5b3cf536fb3a36678653bd492920838d74d5680"
+  },
   "last_attempt_at": "2026-12-08T16:06:32.547737+00:00"
 }
