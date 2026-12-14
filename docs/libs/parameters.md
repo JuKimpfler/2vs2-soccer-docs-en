@@ -187,6 +187,22 @@ verification with `lib/XM125/examples/XM125_Calib_Sensitivity.cpp`
 overview of all calibration scripts in
 `lib/XM125/doc/07-Kalibrierung.md`.
 
+### Omni-drive direction signs
+
+`MOVE_VY_SIGN` and `MOVE_OMEGA_SIGN` in `lib/include/params.h` adjust the
+direction and rotation signs in `lib/Move/Move.cpp` without editing the
+movement code:
+
+| Define | Default | Effect |
+|---|---:|---|
+| `MOVE_VY_SIGN` | `1` | Direction sign for the forward component in `setOmniWheelDir()`; set to `-1` if a forward command drives backwards |
+| `MOVE_OMEGA_SIGN` | `1` | Sign of the rotation component in `setOmniWheelDir()` and `setOmniWheelVek()`; change it if heading feedback rotates away from its setpoint |
+
+The driving direction is 0° toward +Y and increases counter-clockwise. These
+signs are hardware-orientation adjustments; verify any change on the robot.
+The test sketch and its heading-controller reference values are described in
+[Teensy Code](../teensy-code.md#test-sketch-srctestcpp).
+
 ### Debug UART
 
 | Constant | Value | Meaning |

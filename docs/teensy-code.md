@@ -46,7 +46,7 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 | `-O2` | optimization level 2 |
 | `-Wall` | enable warnings |
 | `ACTIVE_CHANNELS=200` | PDS channels with names/binding (≤ `MAX_FLOATS=200`) |
-| `PDS_AUTO_CHANNEL_BASE=140` | channels 0–139 belong to `systemlib::setupPDS()`, the sketch gets its own automatically from 140. Without this flag the sketch would overwrite the system channels; a too-small value aborts the build (`static_assert` in `setupPDS()`) |
+| `PDS_AUTO_CHANNEL_BASE=156` | channels below 156 are reserved for `systemlib::setupPDS()` (including radar on 140–155); the sketch gets its own automatically from 156. Without this flag the sketch would overwrite the system channels; a too-small value aborts the build (`static_assert` in `setupPDS()`) |
 | `UART_DBG=Serial1` | debug UART: Main V2.0 routes the DBG-INTERCON to Teensy 0/1 = Serial1. Must be in the ini because `params_PDS.h` does not see `enum.h` |
 | `PDS_MAX_UNITS=64` | `setupPDS()` alone assigns 30 units; 64 entries cost 576 bytes of RAM, without reserve `PDS.setUnit()` silently drops the unit |
 | `PDS_Mode` | **D_Mode_Game** (build without debug signals, runtime-optimized) or **D_Mode_Test** (with PDS/serial output, may have delayed runtime) |
@@ -54,7 +54,7 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 ### PDS telemetry
 
 - The PDS library (telemetry/remote control) lives in `lib/PDS` and is a copy from the `Robotic_PDS` repo; it is updated with `python tools/sync_pds.py`.
-- Channel assignment: `docs/PDS_Belegung.md` in the repo; channel plan: `lib/PDS/pds_channels.h`.
+- Channel assignment: [PDS channel allocation](libs/pds.md#channel-allocation); channel plan: `lib/PDS/pds_channels.h`.
 - Optional switchable fine settings (commented out in the ini): descriptor repetition, event queue, firmware version for the GUI, GUI settings, non-blocking operation (`PDS_UPDATE_BUDGET_US`, `PDS_UPDATE_PANIC_US`, RX byte budget).
 
 ## `systemlib` — the main library
@@ -126,11 +126,35 @@ Every board/sensor can be switched off via a flag (`1` = on, default). When off,
 `setupHeadingController(bool useADRC = true)` selects the controller type. ADRC is used by default; `setupHeadingController(false)` still selects PID. For both types an Instant and a Slow turn profile are created and computed in parallel:
 
 - **ADRC (default):** Instant profile with order `SECOND`, `wc = 15`, `wo = 80` (≈ 5× `wc`), `b0 = 8` and `outputRateLimit = 6`; Slow profile with `wc = 6`, `wo = 30` and `outputRateLimit = 3`.
-- **PID:** Instant profile with `Kp/Ki/Kd = 0.2/0/0.016`, Slow profile with `Kp = 0.08` and `outputRateLimit = 3`; the D term is filtered and, with `sampleHoldDerivative`, only recomputed when a new heading value arrives from the ESP.
+- **PID:** Instant profile with `Kp/Ki/Kd = 1/0/1`, Slow profile with `Kp = 0.08` and `outputRateLimit = 3`; the D term is filtered and, with `sampleHoldDerivative`, only recomputed when a new heading value arrives from the ESP.
 
 `moveDir()`, both `moveToPoint()` variants and `movePath()` optionally accept `Slow = true` to use the slower turn profile; without the parameter Instant still applies. An `ArrayPoint` can also select the profile via its `Slow` field. `HEADING_SLOW_WC`, `HEADING_SLOW_WO`, `HEADING_SLOW_KP` and `HEADING_SLOW_RATE` override the Slow parameters via build flags. According to the source code, the Slow values are starting points and not yet proven on the robot.
 
 The controller computes internally in radians; `setHeading()` therefore expects the target in radians.
+
+### Test sketch (`src/test.cpp`)
+
+The test sketch uses the PID heading controller (`setupHeadingController(false)`).
+Its switch modes are gated by the start signal; switch 2 is the system motor
+enable/kill and is not a test mode:
+
+| Control | Function |
+|---|---|
+| Start | Enables the test; without it the motors remain stopped |
+| SW1 | Hold heading at 0° (PID test) |
+| SW2 | Motor enable; turning it off invokes the system kill in `updateMotors()` |
+| SW3 | Drive straight with heading PID |
+| SW4 | Drive to the field-centre target with PID |
+| SW5 | Individual motor test at 30% while a button is held |
+
+In the SW5 test, active-low BTN1, BTN2, BTN3 and BTN5 drive HR, HL, VL and VR,
+respectively; BTN4 has no motor assigned.
+
+The `PID_P` and `PID_D` GUI parameters both default to 1, the damped reference
+setting. A GUI `PID_P` value of zero is ignored (the active `Kp` is retained)
+and produces a warning, avoiding D-only heading control. PDS test plots include
+the target/error/output, GUI and active PID values, wheel omega, and movement
+progress/arrival status.
 
 ### Position — comes from the ESP32
 
