@@ -39,9 +39,30 @@ The sync script does both automatically. `PDS.cpp` stays unchanged — reference
 
 ## What the robot already uses from it
 
-* `systemlib::initialize()` calls `PDS.init()` **and** `setupPDS()`. `setupPDS()` binds the system values to the fixed channels 0–25 (battery, radar, field position, motors, cycle time) — see `docs/PDS_Belegung.md` in the teensy_code repo.
+* `systemlib::initialize()` calls `PDS.init()` **and** `setupPDS()`. `setupPDS()` binds the fixed system values; their channel allocation is summarized below.
 * `systemlib::readSensors()` calls `PDS.update()` — **unconditionally**, in every cycle. This is required: only `update()` reads out the RX line. If the call were gated on `PDS.linkOk()`, the link would never come back after the first dropout.
-* Nothing left to do in the sketch; custom values are added with `PDS.plot()` / `PDS.track()` (channels from 140, see `pds_channels.h`).
+* Custom sketch values are added with `PDS.plot()` / `PDS.track()` (channels from 156, see `pds_channels.h`).
+
+## Channel allocation
+
+The Teensy's fixed system channels occupy the range before the radar channels.
+The four radar sensors receive their measurements from the ESP32 via SerialSync
+(IDs 34–49), then expose four values per sensor in `setupPDS()`. Sensor order
+matches `RadarPos`: front (`Vo`), right (`Re`), back (`Hi`), left (`Li`).
+
+| Channels | Values |
+|---|---|
+| 0–138 | Fixed system values, including motors, SwitchBoard and system status |
+| 139 | Reserved |
+| 140–143 | `Radar_Dist_Vo` … `Radar_Dist_Li`: filtered peak-0 distance, counts (not mm) |
+| 144–147 | `Radar_Staerke_Vo` … `Radar_Staerke_Li`: peak-0 signal strength, mdB |
+| 148–151 | `Radar_Peaks_Vo` … `Radar_Peaks_Li`: number of peaks; 0 means none |
+| 152–155 | `Radar_OK_Vo` … `Radar_OK_Li`: sensor connected/configured, 0/1 |
+| 156–193 | Available to sketch calls to `PDS.plot()` / `PDS.track()` |
+| 194–199 | `PDS.enableSelfDiagnostics()`, if enabled |
+
+The `Radar (ESP)` table is shown in the Main view. Radar distances are counts,
+not millimetres; see [Radar](../sensors/radar.md#data-model-radardata).
 
 ---
 

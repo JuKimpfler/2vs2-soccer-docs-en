@@ -79,6 +79,11 @@ These functions already existed; the new ones build on them.
 | `moveToPoint(X, Y, Speed, heading setpoint)` | Old 4-argument variant: speed decreases linearly with distance (full speed from 40 cm), stop below 5 cm |
 | `setHeading(rad)`, `giveHeadingController()` | set the target angle, read the controller output |
 
+`setOmniWheelDir()` uses 0° for forward (+Y), with positive angles
+counter-clockwise. The forward and rotation signs are configurable with
+`MOVE_VY_SIGN` and `MOVE_OMEGA_SIGN` in `params.h`; see
+[Omni-drive direction signs](parameters.md#omni-drive-direction-signs).
+
 ---
 
 ## 4. `moveToPoint` with speed pattern
