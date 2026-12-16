@@ -143,18 +143,21 @@ enable/kill and is not a test mode:
 | Start | Enables the test; without it the motors remain stopped |
 | SW1 | Hold heading at 0° (PID test) |
 | SW2 | Motor enable; turning it off invokes the system kill in `updateMotors()` |
-| SW3 | Drive straight with heading PID |
-| SW4 | Drive to the field-centre target with PID |
+| SW3 | Drive straight at 40% with heading PID |
+| SW4 | Drive to the field-centre target (91, 121 cm) with PID |
 | SW5 | Individual motor test at 30% while a button is held |
+
+When Start is enabled, the test selects the first active mode in this order:
+SW1, SW3, SW4, then SW5. If none is active, the motors are stopped.
 
 In the SW5 test, active-low BTN1, BTN2, BTN3 and BTN5 drive HR, HL, VL and VR,
 respectively; BTN4 has no motor assigned.
 
 The `PID_P` and `PID_D` GUI parameters both default to 1, the damped reference
 setting. A GUI `PID_P` value of zero is ignored (the active `Kp` is retained)
-and produces a warning, avoiding D-only heading control. PDS test plots include
-the target/error/output, GUI and active PID values, wheel omega, and movement
-progress/arrival status.
+and produces a one-time warning, avoiding D-only heading control. PDS test
+plots include the target/error/output, GUI and active PID values, wheel omega,
+and movement progress/arrival status.
 
 ### Position — comes from the ESP32
 
