@@ -54,7 +54,7 @@ matches `RadarPos`: front (`Vo`), right (`Re`), back (`Hi`), left (`Li`).
 |---|---|
 | 0–138 | Fixed system values, including motors, SwitchBoard and system status |
 | 139 | Reserved |
-| 140–143 | `Radar_Dist_Vo` … `Radar_Dist_Li`: filtered peak-0 distance, counts (not mm) |
+| 140–143 | `Radar_Dist_Vo` … `Radar_Dist_Li`: alpha-beta-filtered peak-0 distance, counts (not mm) |
 | 144–147 | `Radar_Staerke_Vo` … `Radar_Staerke_Li`: peak-0 signal strength, mdB |
 | 148–151 | `Radar_Peaks_Vo` … `Radar_Peaks_Li`: number of peaks; 0 means none |
 | 152–155 | `Radar_OK_Vo` … `Radar_OK_Li`: sensor connected/configured, 0/1 |
