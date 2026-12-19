@@ -81,7 +81,8 @@ These functions already existed; the new ones build on them.
 
 `setOmniWheelDir()` uses 0° for forward (+Y), with positive angles
 counter-clockwise. The forward and rotation signs are configurable with
-`MOVE_VY_SIGN` and `MOVE_OMEGA_SIGN` in `params.h`; see
+`MOVE_FWD_SIGN` and `MOVE_OMEGA_SIGN`; per-wheel signs and a shared wheel-angle
+offset are also available in `params.h`; see
 [Omni-drive direction signs](parameters.md#omni-drive-direction-signs).
 
 ---

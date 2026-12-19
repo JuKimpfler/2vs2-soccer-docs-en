@@ -235,7 +235,7 @@ Each stage decides itself whether it is responsible; the first "responsible" sta
 
 ## 13. Debug output
 
-With `cfg.TACTIC_DEBUG = 1` the program prints position, ball values, state and guard status over the debug serial (also to PDS, channels from 140). This is the standard way to trace behavior questions on the field (see the PDS section in the [Teensy Code](teensy-code.md) chapter).
+With `cfg.TACTIC_DEBUG = 1` the program prints position, ball values, state and guard status over the debug serial (also to PDS, sketch channels from 168). This is the standard way to trace behavior questions on the field (see the PDS section in the [Teensy Code](teensy-code.md) chapter).
 
 ---
 

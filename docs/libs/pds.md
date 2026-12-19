@@ -41,7 +41,7 @@ The sync script does both automatically. `PDS.cpp` stays unchanged — reference
 
 * `systemlib::initialize()` calls `PDS.init()` **and** `setupPDS()`. `setupPDS()` binds the fixed system values; their channel allocation is summarized below.
 * `systemlib::readSensors()` calls `PDS.update()` — **unconditionally**, in every cycle. This is required: only `update()` reads out the RX line. If the call were gated on `PDS.linkOk()`, the link would never come back after the first dropout.
-* Custom sketch values are added with `PDS.plot()` / `PDS.track()` (channels from 156, see `pds_channels.h`).
+* Custom sketch values are added with `PDS.plot()` / `PDS.track()` (channels from 168, see `pds_channels.h`).
 
 ## Channel allocation
 
@@ -58,11 +58,24 @@ matches `RadarPos`: front (`Vo`), right (`Re`), back (`Hi`), left (`Li`).
 | 144–147 | `Radar_Staerke_Vo` … `Radar_Staerke_Li`: peak-0 signal strength, mdB |
 | 148–151 | `Radar_Peaks_Vo` … `Radar_Peaks_Li`: number of peaks; 0 means none |
 | 152–155 | `Radar_OK_Vo` … `Radar_OK_Li`: sensor connected/configured, 0/1 |
-| 156–193 | Available to sketch calls to `PDS.plot()` / `PDS.track()` |
+| 156–159 | `Motor_AO_Drehz_VL` … `_HR`: ESCON AO2 speed-feedback voltage, mV (1650 mV = stopped) |
+| 160–163 | `Motor_AO_Strom_VL` … `_HR`: ESCON AO1 current-feedback voltage, mV |
+| 164–167 | `Motor_Richtung_VL` … `_HR`: measured direction, −1/0/+1 (0 = stopped) |
+| 168–193 | Available to sketch calls to `PDS.plot()` / `PDS.track()` |
 | 194–199 | `PDS.enableSelfDiagnostics()`, if enabled |
+
+Motor feedback channels 20–23 report `Speed_real` as a percentage, scaled by
+`PDS_MOTOR_IST_FULLSCALE`; target channels 24–27 retain their direction sign.
+The motor order is VL, VR, HL, HR. If the AO2 voltage stays at 0, 1650 or
+3300 mV while driving, check the ESCON speed-output configuration and wiring;
+if the voltage changes but the reported speed remains 0, check
+`MOTOR_RPM_FULLSCALE`.
 
 The `Radar (ESP)` table is shown in the Main view. Radar distances are counts,
 not millimetres; see [Radar](../sensors/radar.md#data-model-radardata).
+Radar values are cleared when a sensor is marked dead, rather than leaving a
+stale measurement on display. The PDS diagnostic box also reports ESP-link and
+radar status, and warns when motor feedback is implausible.
 
 ---
 

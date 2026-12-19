@@ -189,18 +189,21 @@ overview of all calibration scripts in
 
 ### Omni-drive direction signs
 
-`MOVE_VY_SIGN` and `MOVE_OMEGA_SIGN` in `lib/include/params.h` adjust the
-direction and rotation signs in `lib/Move/Move.cpp` without editing the
-movement code:
+The movement and heading-controller signs in `lib/include/params.h` adjust
+the wheel mix in `lib/Move/Move.cpp` and the PID D term without editing the
+movement or controller code:
 
-| Define | Default | Effect |
-|---|---:|---|
-| `MOVE_VY_SIGN` | `1` | Direction sign for the forward component in `setOmniWheelDir()`; set to `-1` if a forward command drives backwards |
-| `MOVE_OMEGA_SIGN` | `1` | Sign of the rotation component in `setOmniWheelDir()` and `setOmniWheelVek()`; change it if heading feedback rotates away from its setpoint |
+| Define | Purpose |
+|---|---|
+| `MOVE_FWD_SIGN` | Forward-component sign in `setOmniWheelDir()` (default `1`); set to `-1` if a forward command drives backwards. The legacy `MOVE_VY_SIGN` build flag is still accepted as an alias. |
+| `MOVE_OMEGA_SIGN` | Rotation-component sign in `setOmniWheelDir()` and `setOmniWheelVek()` (default `1`); change it if heading feedback rotates away from its setpoint |
+| `WHEEL_SIGN_VL`, `WHEEL_SIGN_VR`, `WHEEL_SIGN_HL`, `WHEEL_SIGN_HR` | Per-wheel direction correction; set an affected wheel to `-1` if it runs electrically in the wrong direction |
+| `MOVE_WHEEL_ANGLE_OFFSET` | Shared offset added to the four wheel angles; use it to correct a persistent diagonal drift after the wheel signs are checked |
+| `HEADING_PID_D_SIGN` | PID derivative-term sign (default `-1`), measured on the robot so increasing `Kd` damps rather than amplifies the turn |
 
 The driving direction is 0° toward +Y and increases counter-clockwise. These
 signs are hardware-orientation adjustments; verify any change on the robot.
-The test sketch and its heading-controller reference values are described in
+The test sketch and its direction-calibration procedure are described in
 [Teensy Code](../teensy-code.md#test-sketch-srctestcpp).
 
 ### Debug UART
