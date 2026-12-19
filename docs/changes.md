@@ -20,6 +20,17 @@ The graphs are rendered in the browser with GitGraph.js: one dot per commit, the
 
 | Date | Project | Commit | Author | Change (short) |
 |---|---|---|---|---|
+| 2026-12-18 | Teensy | `4a5d1235` | Tobias Schauer (Laptop) | Move: Vorwaertsfahrt korrigiert; PDS-Motorfeedback skaliert |
+| 2026-12-18 | Teensy | `3e8cb763` | Tobias Schauer (Laptop) | SerialSync: MAX_VARS auf 64 erhoeht, fehlende Anmeldungen melden |
+| 2026-12-18 | Teensy | `d353b92f` | Tobias Schauer (Laptop) | PID: D-Anteil-Vorzeichen fuer Heading-Regler korrigiert |
+| 2026-12-18 | Teensy | `394fba39` | Tobias Schauer (Laptop) | PDS: ESCON-Rohspannungen und Motor-Ist-Richtung |
+| 2026-12-18 | Teensy | `e8d95cff` | Tobias Schauer (Laptop) | Motorfeedback auf plausible ESCON-Ausgangswerte pruefen |
+| 2026-12-18 | ESP32 | `b0996fff` | Tobias Schauer (Laptop) | SerialSync-Kapazitaet erhoeht; Radar-Setup blockiert Link nicht |
+| 2026-12-18 | ESP32 | `cd18b8e0` | Tobias Schauer (Laptop) | ESP-I2C-Takt von 1 MHz auf 400 kHz gesenkt |
+| 2026-12-18 | ESP32 | `de702e07` | Tobias Schauer (Laptop) | Serielle Ausgaben aus dem ESP-Spielcode entfernt |
+| 2026-12-11 | ESP32 | `8c91ee18` | Julius Kimpfler | Radar-Messwerte per SerialSync an den Teensy |
+| 2026-12-11 | ESP32 | `e89649f9` | Julius Kimpfler | RadarArray: I2C-Scan und Bereitschafts-Log beim Start |
+| 2026-12-11 | ESP32 | `c0315d99` | Julius Kimpfler | RadarArray: Messwerte bei Sensorausfall nullen |
 | 2026-12-11 | Teensy | `d9d72b0e` | JuKimpfler | Merge: origin/AI/pid-omega-vorzeichen -> master |
 | 2026-12-11 | Teensy | `9534bc56` | Julius Kimpfler | params: MOVE_OMEGA_SIGN +1 -- Omega-Anteil war invertiert,… |
 | 2026-12-11 | Teensy | `358b1ce6` | Julius Kimpfler | test: Motor-Test -- Taster sind aktiv-LOW, Logik invertiert… |

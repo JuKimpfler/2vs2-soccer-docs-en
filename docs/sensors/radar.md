@@ -50,6 +50,7 @@ The decoupling runs through the XM125 driver below: each I2C transaction is only
 - One **own guard per sensor** (`SB_ESP_RADAR0`…`SB_ESP_RADAR3`, budget 3000 µs each) — a hung sensor does not take down the other three.
 - `RADAR_MAX_CONSEC_FAILURES` = **5** failed attempts in a row → the sensor is marked dead (`markDead`).
 - After `RADAR_REINIT_INTERVAL_MS` = **500 ms** a dead sensor is polled again — the SensorGuard (see [SensorGuard](sensorguard.md)) doubles that interval up to 30 s.
+- When a sensor is marked dead, its published measurements are cleared to zero so stale values are not mistaken for live data.
 
 ## API overview (`RadarArray`)
 
