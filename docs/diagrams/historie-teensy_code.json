@@ -4,87 +4,6 @@
   "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/commits/master",
   "commits": [
     {
-      "hash": "1b580a35",
-      "subject": "Verbessere Logik zur Ballverarbeitung und Teamkommunikation…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-28",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "226bfdf0",
-      "subject": "Ändere die Dauer des Long-Press-Buttons von 1500 ms auf 100…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-11-28",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "affe3f00",
-      "subject": "Display-Implementierung",
-      "author": "JuKimpfler",
-      "date": "2026-11-29",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "95dfdad8",
-      "subject": "Merge: Mistral/display-implement -> master",
-      "author": "JuKimpfler",
-      "date": "2026-11-29",
-      "branch": "Mistral/display-implement",
-      "fork_from": "master",
-      "merge_from": "Mistral/display-implement"
-    },
-    {
-      "hash": "835e0dbd",
-      "subject": "Veraltete Dokumentation entfernen",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-01",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "ffb9c953",
-      "subject": "Merge: docs/remove-outdated -> master",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-01",
-      "branch": "docs/remove-outdated",
-      "fork_from": "master",
-      "merge_from": "docs/remove-outdated"
-    },
-    {
-      "hash": "f4f6c067",
-      "subject": "README: Satzzeichen ergaenzt (Testlauf fuer GitHub-Docs-Syn…",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-01",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "0cb93ce1",
-      "subject": "lib/Move: Bewegungs-Library angelegt (moveToPoint, Speed-Pa…",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "3b20633e",
-      "subject": "systemlib: Bewegung auf die Library lib/Move umgestellt (Te…",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
       "hash": "e2a4ac3c",
       "subject": "systemlib: Faehrfunktionen als Wrapper auf Move (Teil 2)",
       "author": "Julius Kimpfler",
@@ -355,14 +274,95 @@
       "merge_from": null
     },
     {
+      "hash": "b32586df",
+      "subject": "systemlib: ESP-Link- und Radar-Status als Meldung in der PD…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "fd624ea2",
+      "subject": "Move/params: WHEEL_SIGN_* je Rad und MOVE_WHEEL_ANGLE_OFFSE…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "5ddf93ce",
+      "subject": "PID: Defaults auf die am Roboter abgestimmten Werte Kp=0.6…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "628a61a6",
+      "subject": "systemlib: Radar-Diagnose alle 5 s wiederholen -- veraender…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
       "hash": "d9d72b0e",
       "subject": "Merge: origin/AI/pid-omega-vorzeichen -> master",
       "author": "JuKimpfler",
       "date": "2026-12-11",
+      "branch": "origin/AI/pid-omega-vorzeichen",
+      "fork_from": "master",
+      "merge_from": "origin/AI/pid-omega-vorzeichen"
+    },
+    {
+      "hash": "4a5d1235",
+      "subject": "Move: Vorwaertsfahrt korrigiert (fuhr 90 Grad rechts), PDS:…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
       "branch": "master",
       "fork_from": null,
-      "merge_from": "origin/AI/pid-omega-vorzeichen"
+      "merge_from": null
+    },
+    {
+      "hash": "3e8cb763",
+      "subject": "Link: SerialSync MAX_VARS 40 -> 64 -- Radar-Werte Re/Hi/Li…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "d353b92f",
+      "subject": "PID: D-Anteil des Heading-Reglers umgedreht (HEADING_PID_D_…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "394fba39",
+      "subject": "Motoren: Ist-Richtung auswerten, ESCON-Rohspannungen und Ri…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "e8d95cff",
+      "subject": "Motoren: ESCON-Rueckmeldung auf Plausibilitaet pruefen -- 0…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
     }
   ],
-  "older_until": "2026-11-28"
+  "older_until": "2026-12-03"
 }

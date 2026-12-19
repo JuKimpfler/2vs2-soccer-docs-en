@@ -4,60 +4,6 @@
   "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/esp32_code/-/commits/master",
   "commits": [
     {
-      "hash": "dbd796c2",
-      "subject": "Initial commit",
-      "author": "Tobias Schauer",
-      "date": "2026-07-16",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "16aefc57",
-      "subject": "Edit README.md",
-      "author": "Julius Kimpfler",
-      "date": "2026-07-16",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "6a73d3a4",
-      "subject": "Add initial project structure with configuration and docume…",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-07-16",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "ef86e3a6",
-      "subject": "Remove README files from include and lib directories",
-      "author": "Tobias Schauer HOME",
-      "date": "2026-07-16",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "cc8746fb",
-      "subject": "new funktions",
-      "author": "Roboter AG",
-      "date": "2026-07-16",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "cf8adf9e",
-      "subject": "Add comProtokol header and implementation files, refactor m…",
-      "author": "Tobias Schauer (Laptop)",
-      "date": "2026-08-28",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
       "hash": "5cccf894",
       "subject": "Add AmazingMusic library implementation and example usage",
       "author": "Tobias Schauer (Laptop)",
@@ -362,6 +308,61 @@
       "branch": "master",
       "fork_from": null,
       "merge_from": null
+    },
+    {
+      "hash": "8c91ee18",
+      "subject": "Radar-Messwerte per SerialSync an den Teensy",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "e89649f9",
+      "subject": "RadarArray: I2C-Scan und Bereitschafts-Log beim Start (Diag…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "c0315d99",
+      "subject": "RadarArray: bei Sensor-Ausfall Messwerte nullen -- eingefro…",
+      "author": "Julius Kimpfler",
+      "date": "2026-12-11",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "b0996fff",
+      "subject": "Link: SerialSync MAX_VARS 40 -> 64 (Radar Re/Hi/Li kamen ni…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "cd18b8e0",
+      "subject": "params: I2C_BUS_HZ 1 MHz -> 400 kHz (Datenblatt-Maximum BNO…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "de702e07",
+      "subject": "ESP: alle seriellen Ausgaben aus dem Spielcode entfernt --…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
     }
-  ]
+  ],
+  "older_until": "2026-08-28"
 }
