@@ -29,8 +29,9 @@
  *    116 .. 123   IR-Ring, TSSP 1 – 8
  *    124 .. 138   SwitchBoard
  *    140 .. 155   Radar (Werte kommen per SerialSync vom ESP32)
- *    156 .. 193   frei fuer den Sketch: PDS.plot() / PDS.track()
- *                 (-DPDS_AUTO_CHANNEL_BASE=156 in platformio.ini)
+ *    156 .. 167   Motor-Diagnose: ESCON-Rohspannungen, Ist-Richtung
+ *    168 .. 193   frei fuer den Sketch: PDS.plot() / PDS.track()
+ *                 (-DPDS_AUTO_CHANNEL_BASE=168 in platformio.ini)
  *    194 .. 199   PDS.enableSelfDiagnostics(), falls benutzt
  * ============================================================ */
 
@@ -142,10 +143,16 @@
 #define PDS_CH_RADAR_OK        152   // Radar_OK_Vo .. _Li (Sensor antwortet)
 #define PDS_CH_RADAR_LETZTER   155
 
+// ── Motor-Diagnose (ESCON-Rueckmeldung roh) ─────────────────────────────────
+#define PDS_CH_MOTOR_AO_DREHZ  156   // mV    Motor_AO_Drehz_VL .. _HR: Rohspannung ESCON AO2 (0..3300, Mitte 1650 = steht)
+#define PDS_CH_MOTOR_AO_STROM  160   // mV    Motor_AO_Strom_VL .. _HR: Rohspannung ESCON AO1
+#define PDS_CH_MOTOR_RICHTUNG  164   // -1/0/+1 Motor_Richtung_VL .. _HR: Ist-Drehrichtung (0 = steht)
+#define PDS_CH_MOTOR_DIAG_LETZTER 167
+
 // ── Sketch ────────────────────────────────────────────────────────────────
 //  Erster freier Kanal. Muss zu -DPDS_AUTO_CHANNEL_BASE in platformio.ini
 //  passen (setupPDS() prueft das beim Uebersetzen).
-#define PDS_CH_SKETCH_ERSTER   156
+#define PDS_CH_SKETCH_ERSTER   168
 
 
 // ── Kanalnummer als Text ──────────────────────────────────────────────────

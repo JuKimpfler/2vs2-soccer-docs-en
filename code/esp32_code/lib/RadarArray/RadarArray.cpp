@@ -94,6 +94,25 @@ uint8_t RadarArray::begin(TwoWire &wire)
 {
     _wire = &wire;
 
+    // KEINE seriellen Ausgaben (Serial/USB-CDC) auf dem ESP32-S3 XIAO: das
+    // Programm laeuft sonst erst los, wenn am PC ein serieller Monitor offen
+    // ist -- im Spiel nie der Fall. Diagnose laeuft ueber den Link zum Teensy
+    // (Radar_Con / Radar_Dist im PDS).
+
+    // Anlauf: EINE gemeinsame Wartezeit fuer alle Sensoren, bis jeder seine
+    // Adresse quittiert (oder RADAR_BOOT_WAIT_MS um ist). Frueher wartete
+    // jeder fehlende Sensor einzeln 1,5 s (wakeUp) -> 4 fehlende = 6 s Start.
+    const uint32_t bootStart = millis();
+    while (millis() - bootStart < RADAR_BOOT_WAIT_MS)
+    {
+        bool all = true;
+        for (uint8_t i = 0; i < RADAR_NUM_SENSORS && all; i++)
+            all = _probe(RADAR_SENSOR_ADDRS[i]);
+        if (all)
+            break;
+        XM125Base::idleWait(20); // Link zum Teensy wird dabei weiter bedient
+    }
+
     uint8_t ok = 0;
     for (uint8_t i = 0; i < RADAR_NUM_SENSORS; i++)
     {
@@ -176,6 +195,13 @@ bool RadarArray::_setupSens(uint8_t idx)
 
     _data[idx].isCon = false;
 
+    // Erst EIN Adress-Ping (~0,1 ms). Antwortet der Sensor nicht, sofort
+    // aufgeben -- radar.begin() wuerde sonst bis zu 1,5 s (wakeUp) warten,
+    // und das bei jedem Wiederanlauf-Versuch im laufenden loop(): der ESP
+    // stand dann jedes Mal still und der Link zum Teensy riss ab.
+    if (!_probe(RADAR_SENSOR_ADDRS[idx]))
+        return false;
+
     if (!radar.begin(*_wire))
         return false;
 
@@ -253,6 +279,12 @@ void RadarArray::_measureFailed(uint8_t idx)
     _fails[idx]      = 0;
     _ready[idx]      = false;
     _data[idx].isCon = false;
+    // Letzte Messwerte nullen: eingefrorene Werte im PDS wirken sonst wie
+    // lebende Daten ("es kommen Daten an"), obwohl der Sensor tot ist.
+    _data[idx].Peaks    = 0;
+    _data[idx].DistRaw  = 0;
+    _data[idx].Dist     = 0;
+    _data[idx].Strenght = 0;
 }
 
 void RadarArray::_retrySetup(uint8_t idx)
@@ -273,9 +305,19 @@ void RadarArray::_retrySetup(uint8_t idx)
     _guard[idx].end(_ready[idx], true); // setup: Dauer egal, Fehlschlag schaltet den Sensor ab
 }
 
+bool RadarArray::_probe(uint8_t addr)
+{
+    _wire->beginTransmission(addr);
+    return _wire->endTransmission() == 0;
+}
+
 void RadarArray::_markDead(uint8_t idx)
 {
     _ready[idx]      = false;
     _pending[idx]    = false;
     _data[idx].isCon = false;
+    _data[idx].Peaks    = 0;
+    _data[idx].DistRaw  = 0;
+    _data[idx].Dist     = 0;
+    _data[idx].Strenght = 0;
 }

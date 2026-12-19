@@ -131,6 +131,9 @@ private:
     TwoWire *_wire = &I2C_RADAR;
 
     static constexpr uint8_t RADAR_MAX_CONSEC_FAILURES = 5;
+    /// Gemeinsame Anlaufzeit beim Start: so lange wird gewartet, bis ALLE Sensoren
+    /// ihre Adresse quittieren (nach Power-On brauchen sie einen Moment).
+    static constexpr uint32_t RADAR_BOOT_WAIT_MS = 1500;
 
     static uint8_t _clamp(uint8_t pos) { return (pos < RADAR_NUM_SENSORS) ? pos : 0; }
 
@@ -140,4 +143,5 @@ private:
     void _measureFailed(uint8_t idx); ///< Fehlerzaehler, markiert den Sensor ggf. als tot
     void _retrySetup(uint8_t idx);  ///< gedrosselter Wiederanlauf eines toten Sensors
     void _markDead(uint8_t idx);    ///< Sensor als nicht verfuegbar markieren (Messung verwerfen)
+    bool _probe(uint8_t addr);      ///< ein Adress-Ping: quittiert der Sensor? (~0,1 ms, blockiert nicht)
 };

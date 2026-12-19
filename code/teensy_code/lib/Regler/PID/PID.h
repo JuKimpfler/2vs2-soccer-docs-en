@@ -71,6 +71,9 @@ struct PIDConfig {
 
     bool derivativeOnMeasurement = true; // vermeidet Derivative Kick bei
                                           // Sollwertspruengen (empfohlen)
+    float dSign = 1.0f;     // Vorzeichen des D-Anteils (+1 = Lehrbuch). -1, wenn der
+                             // D-Anteil an der Strecke entdaempft statt daempft (am
+                             // Roboter gemessen, siehe HEADING_PID_D_SIGN in params.h)
     float Tf = 0.01f;       // Zeitkonstante Tiefpassfilter D-Anteil [s],
                              // 0 = kein Filter (nicht empfohlen, rauschanfaellig)
 

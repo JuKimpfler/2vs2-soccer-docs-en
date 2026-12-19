@@ -49,8 +49,9 @@ static constexpr float POS_FIELD_Y_CM = 243.0f; ///< Laenge: Wand am eigenen Tor
 #endif
 
 // ── Fahr-Vorzeichen (am Roboter nachmessen, wirken in lib/Move/Move.cpp) ─────
-// MOVE_VY_SIGN: -1 setzen, wenn der Roboter RUECKWAERTS faehrt, wo er vorne
-//               fahren soll (SW2 "gerade ausfahren").
+// MOVE_FWD_SIGN: -1 setzen, wenn der Roboter RUECKWAERTS faehrt, wo er vorne
+//               fahren soll (SW3 "gerade ausfahren"). Wirkt auf den
+//               Vorwaertsanteil in Move::setOmniWheelDir() (frueher MOVE_VY_SIGN).
 // MOVE_OMEGA_SIGN: Vorzeichen des Drehanteils im Rad-Mix (Move.cpp). Am
 //               Roboter nachgemessen (Motor-Test, SW5): eine Drehung im
 //               Uhrzeigersinn (von oben) erhoht den BNO-OrbitDir, und der
@@ -58,11 +59,71 @@ static constexpr float POS_FIELD_Y_CM = 243.0f; ///< Laenge: Wand am eigenen Tor
 //               Der PID-Ausgang (error = soll - ist) muss deshalb mit +1 in
 //               den Mix; -1 invertiert die Regelung -> der Heading-Regler
 //               laeuft davon (SW1: Roboter dreht vom Sollwinkel weg).
-#ifndef MOVE_VY_SIGN
-#define MOVE_VY_SIGN 1
+#ifndef MOVE_FWD_SIGN
+#ifdef MOVE_VY_SIGN
+#define MOVE_FWD_SIGN MOVE_VY_SIGN // alter Name aus build_flags weiter gueltig
+#else
+#define MOVE_FWD_SIGN 1
+#endif
 #endif
 #ifndef MOVE_OMEGA_SIGN
 #define MOVE_OMEGA_SIGN 1
+#endif
+
+// HEADING_PID_D_SIGN: Vorzeichen des D-Anteils im Heading-PID
+//               (systemlib::setupHeadingController, PIDConfig::dSign).
+//               Am Roboter festgestellt (18.12.26): mit +1 (Lehrbuch) wirkte der
+//               D-Anteil falsch herum -- mehr Kd machte die Regelung unruhiger
+//               statt ruhiger. -1 dreht ihn um; P bleibt unberuehrt.
+#ifndef HEADING_PID_D_SIGN
+#define HEADING_PID_D_SIGN -1
+#endif
+
+// ── Motor-Rueckmeldung (ESCON-Analogausgaenge ueber den Motor-ADC) ─────────
+// MOTOR_RPM_FULLSCALE: Speed_real bei 0 V / 3,3 V am Drehzahl-Ausgang (= -/+ 100 %),
+//   siehe ADC108S102::scaleMotorRpm(). MOTOR_RUN_THRESHOLD: ab diesem |Speed_real|
+//   gilt ein Rad als drehend (is_running, Richtung Dir_real) -- liegt ueber der
+//   Totzone von scaleMotorRpm (1600..1700 mV = ca. +-180).
+#ifndef MOTOR_RPM_FULLSCALE
+#define MOTOR_RPM_FULLSCALE 6000.0f
+#endif
+#ifndef MOTOR_RUN_THRESHOLD
+#define MOTOR_RUN_THRESHOLD 200.0f
+#endif
+// Gueltiger Bereich der ESCON-Ausgaenge [mV]. Ein richtig konfigurierter Ausgang
+// steht im Stillstand bei ~1650 mV. Liegt er am Anschlag (0 V / 3,3 V), liefert
+// der ESCON nichts (keine Versorgung, Analogausgang in ESCON Studio nicht
+// konfiguriert, Leitung offen) -- dann gilt die Rueckmeldung als ungueltig:
+// Speed_real = 0 statt -6000 (sonst -100 % im PDS und Odometrie-Drift am ESP).
+#ifndef MOTOR_AO_VALID_MIN_MV
+#define MOTOR_AO_VALID_MIN_MV 100
+#endif
+#ifndef MOTOR_AO_VALID_MAX_MV
+#define MOTOR_AO_VALID_MAX_MV 3200
+#endif
+
+// ── Rad-Kalibrierung (wirken in lib/Move/Move.cpp) ─────────────────────────
+// WHEEL_SIGN_*: Dreht ein Rad elektrisch falsch herum (Fahrtest SW2 liefert
+//   schraege/rueckwaertige Fahrt, siehe docs/Tastenbelegung.md), das Vorzeichen
+//   des Rades auf -1 setzen. Kalibrieren mit SW2 (geradeaus) + SW1 (Rotation
+//   muss rein auf der Stelle bleiben).
+#ifndef WHEEL_SIGN_VL
+#define WHEEL_SIGN_VL 1
+#endif
+#ifndef WHEEL_SIGN_VR
+#define WHEEL_SIGN_VR 1
+#endif
+#ifndef WHEEL_SIGN_HL
+#define WHEEL_SIGN_HL 1
+#endif
+#ifndef WHEEL_SIGN_HR
+#define WHEEL_SIGN_HR 1
+#endif
+// MOVE_WHEEL_ANGLE_OFFSET [Grad]: faehrt der Roboter schraeg in KONSTANTEM
+//   Winkel (z.B. immer ~45 Grad daneben), obwohl alle Vorzeichen stimmen,
+//   hier den beobachteten Winkel eintragen (Vorzeichen ausprobieren).
+#ifndef MOVE_WHEEL_ANGLE_OFFSET
+#define MOVE_WHEEL_ANGLE_OFFSET 0.0f
 #endif
 #ifndef SYS_EN_SWITCHBOARD
 #define SYS_EN_SWITCHBOARD 1 // SwitchBoard: Schalter, Taster, Start, RCJ-Modul
@@ -71,7 +132,11 @@ static constexpr float POS_FIELD_Y_CM = 243.0f; ///< Laenge: Wand am eigenen Tor
 #define SYS_LINE_ADC_BURST 1    // 1 = Linien-ADCs je ADC als ein Burst (Transaktion + Decoder einmal) statt 48 Einzelzugriffe; gleiche Werte, weniger Overhead
 #endif
 #ifndef SYS_MOTOR_ADC_INORDER
-#define SYS_MOTOR_ADC_INORDER 0 // 1 = Motor-ADC als In-Order-Burst (korrekte Pipeline-Zuordnung). Erst per CheckSystems pruefen!
+// 1 = Motor-ADC als In-Order-Burst (korrekte Pipeline-Zuordnung, Standard).
+// 0 = alte Einzelzugriffe: der ADC108S102 ist gepipelinet und comandlist[k] waehlt Kanal k+1,
+//     dadurch landeten Drehzahl/Strom auf dem FALSCHEN Motor (z.B. VL_Ist = Drehzahl von HR)
+//     -- im PDS zeigte der laufende Motor keine Rueckmeldung. Nur zum Vergleich.
+#define SYS_MOTOR_ADC_INORDER 1
 #endif
 #ifndef SYS_EN_MOTORS
 #define SYS_EN_MOTORS 1      // Motor-Expander (ESCON-Freigaben) und Motor-ADC; 0 = PWM bleibt auf 0

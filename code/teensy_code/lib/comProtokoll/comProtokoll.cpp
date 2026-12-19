@@ -98,6 +98,7 @@ uint32_t DataSync::rxPeak()       { return serialLink.rxPeak(); }
 uint32_t DataSync::txStalled()    { return serialLink.txStalled(); }
 uint32_t DataSync::txNoBudget()   { return serialLink.txNoBudget(); }
 uint8_t  DataSync::txQueued()     { return serialLink.txQueued(); }
+uint8_t  DataSync::regFailed()  { return serialLink.regFailed(); }
 uint32_t DataSync::uartErrors()   { return uartErrCount; }
 uint32_t DataSync::uartOverruns() { return uartOrCount; }
 

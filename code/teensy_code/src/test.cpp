@@ -14,7 +14,7 @@
 //    SW1    PID-Test: Roboter haelt Heading 0 Grad. Von Hand drehen
 //           oder schieben -- der Regler muss zurueckregeln.
 //           PID_P / PID_D dazu in der GUI (Gruppe "Regler");
-//           beide Slider auf 1 = unterkritisches Referenzverhalten.
+//           abgestimmt: PID_P=0.6, PID_D=0.0 (= GUI-Defaults).
 //    SW3    Gerade ausfahren (mit Heading-PID), Speed = GERADE_SPEED.
 //    SW4    Position fahren: Punkt POS_ZIEL_X/Y anfahren (mit PID).
 //    SW5    Motor-Test: Taster 1/2/3/5 am SwitchBoard treiben einzeln
@@ -150,7 +150,7 @@ void loop()
 
     // PID_P / PID_D aus der GUI uebernehmen (Gruppe "Regler"), sobald frische
     // Parameter ankommen. Ohne GUI bleiben die Werte aus setupHeadingController().
-    // Referenzpunkt: beide Slider auf 1 = unterkritisches Verhalten.
+    // Abgestimmt: PID_P=0.6, PID_D=0.0 (GUI-Defaults).
     // Kp = 0 wird NICHT uebernommen: ohne P-Anteil regelt der PID nur noch die
     // Drehgeschwindigkeit auf 0 (D-Regler) statt den Winkel auf PID_SOLL_WINKEL.
     if (PDS.paramsAreFresh())

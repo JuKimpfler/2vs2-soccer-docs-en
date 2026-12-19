@@ -381,6 +381,11 @@ float systemlib::giveCam1Angle()
 #ifndef PDS_BALL_DIST_TO_CM
 #define PDS_BALL_DIST_TO_CM 0.1f // IR_Distance [mm] -> cm
 #endif
+// Vollausschlag von MotorData::Speed_real (ADC108S102::scaleMotorRpm: 0 V / 3,3 V
+// am ESCON-Analogausgang = -/+ dieser Wert) -> 100 % in den PDS-Kanaelen Motor_Ist_*.
+#ifndef PDS_MOTOR_IST_FULLSCALE
+#define PDS_MOTOR_IST_FULLSCALE MOTOR_RPM_FULLSCALE
+#endif
 #ifndef PDS_BALL_ANGLE_SIGN
 #define PDS_BALL_ANGLE_SIGN 1.0f // +1: positiver Ballwinkel = links, -1 = rechts
 #endif
@@ -477,10 +482,13 @@ void systemlib::setupPDS(void)
     PDS.bind("Feld_Ball_Y", &pds.feldBallY, PDS_CH_FELD_BALL_Y, "cm");
 
     /* ---- Motoren ------------------------------------------------------- */
-    PDS.bind("Motor_Ist_VL", &MoDataVL.Speed_real, PDS_CH_MOTOR_IST_VL, "%");
-    PDS.bind("Motor_Ist_VR", &MoDataVR.Speed_real, PDS_CH_MOTOR_IST_VR, "%");
-    PDS.bind("Motor_Ist_HL", &MoDataHL.Speed_real, PDS_CH_MOTOR_IST_HL, "%");
-    PDS.bind("Motor_Ist_HR", &MoDataHR.Speed_real, PDS_CH_MOTOR_IST_HR, "%");
+    // Speed_real kommt in der Skala des Motor-ADC (+-PDS_MOTOR_IST_FULLSCALE),
+    // die Anzeige (Drehanzeige, Vollausschlag 100) rechnet in % -- deshalb der
+    // Umweg ueber pds.ist*, siehe updatePDS().
+    PDS.bind("Motor_Ist_VL", &pds.istVL, PDS_CH_MOTOR_IST_VL, "%");
+    PDS.bind("Motor_Ist_VR", &pds.istVR, PDS_CH_MOTOR_IST_VR, "%");
+    PDS.bind("Motor_Ist_HL", &pds.istHL, PDS_CH_MOTOR_IST_HL, "%");
+    PDS.bind("Motor_Ist_HR", &pds.istHR, PDS_CH_MOTOR_IST_HR, "%");
     PDS.bind("Motor_Soll_VL", &pds.sollVL, PDS_CH_MOTOR_SOLL_VL, "%");
     PDS.bind("Motor_Soll_VR", &pds.sollVR, PDS_CH_MOTOR_SOLL_VR, "%");
     PDS.bind("Motor_Soll_HL", &pds.sollHL, PDS_CH_MOTOR_SOLL_HL, "%");
@@ -540,6 +548,23 @@ void systemlib::setupPDS(void)
         PDS.bind(name, &datasync.Radar_Con[i], PDS_CH_RADAR_OK + i);
     }
 
+    /* ---- Motor-Diagnose: ESCON-Rueckmeldung roh ------------------------ */
+    // Steht Motor_AO_Drehz_* beim Fahren fest (0 mV, 3300 mV oder genau
+    // 1650 mV), liefert der ESCON keine Drehzahl -- Analogausgang in ESCON
+    // Studio konfigurieren oder Leitung pruefen. Bewegt er sich, aber
+    // Motor_Ist_* bleibt 0, passt die Umrechnung (MOTOR_RPM_FULLSCALE) nicht.
+    static const char *const motPos[4] = {"VL", "VR", "HL", "HR"};
+    MotorData *const mot[4] = {&MoDataVL, &MoDataVR, &MoDataHL, &MoDataHR};
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        snprintf(name, sizeof(name), "Motor_AO_Drehz_%s", motPos[i]);
+        PDS.bind(name, &mot[i]->AO_rpm_mV, PDS_CH_MOTOR_AO_DREHZ + i, "mV");
+        snprintf(name, sizeof(name), "Motor_AO_Strom_%s", motPos[i]);
+        PDS.bind(name, &mot[i]->AO_cur_mV, PDS_CH_MOTOR_AO_STROM + i, "mV");
+        snprintf(name, sizeof(name), "Motor_Richtung_%s", motPos[i]);
+        PDS.bind(name, &pds.richtung[i], PDS_CH_MOTOR_RICHTUNG + i);
+    }
+
 #endif // D_Mode_Test
 }
 
@@ -564,6 +589,16 @@ void systemlib::updatePDS(void)
     pds.sollHL = signedSpeed(MoDataHL);
     pds.sollHR = signedSpeed(MoDataHR);
     pds.sollDR = signedSpeed(MoDataDR);
+
+    // Ist-Drehzahl (ESCON-Rueckmeldung ueber den Motor-ADC) in %.
+    constexpr float istScale = 100.0f / PDS_MOTOR_IST_FULLSCALE;
+    pds.istVL = MoDataVL.Speed_real * istScale;
+    pds.istVR = MoDataVR.Speed_real * istScale;
+    pds.istHL = MoDataHL.Speed_real * istScale;
+    pds.istHR = MoDataHR.Speed_real * istScale;
+    const MotorData *const mot[4] = {&MoDataVL, &MoDataVR, &MoDataHL, &MoDataHR};
+    for (uint8_t i = 0; i < 4; i++)
+        pds.richtung[i] = mot[i]->is_running ? (mot[i]->Dir_real ? 1 : -1) : 0;
 
     pds.cam1 = Cam1.give_Angle();
     pds.cam2 = Cam2.give_Angle();
@@ -625,6 +660,79 @@ void systemlib::updatePDS(void)
         ir_ring.read_tssp(IR_TSSP);
     }
 #endif
+
+    // Diagnose-Box: ESP-Link und Radar-Bereitschaft je Sensor als Meldung.
+    // Die Radar-Info kommt per SerialSync (Radar_Con, IDs 46..49) vom ESP --
+    // gemeldet wird nur bei Aenderung, damit die Box nicht zespamt wird.
+    static bool lastEspLink = false;
+    static bool espLinkGemeldet = false;
+    static uint8_t lastRadarOk = 0xFF; // 0xFF = noch nie gemeldet
+    static uint32_t lastRadarMsgMs = 0;
+    const bool espLink = datasync.isConnected();
+    static bool regFehlerGemeldet = false;
+    if (!regFehlerGemeldet && datasync.regFailed() > 0)
+    {
+        regFehlerGemeldet = true;
+        PDS.error("SerialSync: %u Link-Werte nicht angemeldet (MAX_VARS zu klein) -- fehlen auf der Leitung",
+                  (unsigned)datasync.regFailed());
+    }
+    if (espLink != lastEspLink || !espLinkGemeldet)
+    {
+        lastEspLink = espLink;
+        espLinkGemeldet = true;
+        lastRadarMsgMs = 0; // Link-Wechsel: Radar-Status sofort wieder melden
+        PDS.logf("ESP-Link: %s", espLink ? "OK" : "KEIN LINK zum ESP32");
+    }
+    uint8_t radarOk = 0;
+    for (uint8_t i = 0; i < 4; i++)
+        if (datasync.Radar_Con[i])
+            radarOk |= (uint8_t)(1u << i);
+    // Status regelmaessig wiederholen: Aenderungen, die waehrend eines
+    // Link-Ausfalls passieren (z.B. ESP-Neustart), duerfen nicht verloren
+    // gehen -- sonst bleibt in der Box ein alter Boot-Text stehen.
+    if (radarOk != lastRadarOk || (espLink && (uint32_t)(millis() - lastRadarMsgMs) >= 5000))
+    {
+        lastRadarOk = radarOk;
+        lastRadarMsgMs = millis();
+        if (espLink)
+            PDS.logf("Radar (ESP): Vo=%s Re=%s Hi=%s Li=%s",
+                     (radarOk & 1) ? "OK" : "fehlt",
+                     (radarOk & 2) ? "OK" : "fehlt",
+                     (radarOk & 4) ? "OK" : "fehlt",
+                     (radarOk & 8) ? "OK" : "fehlt");
+    }
+
+    // Motor-Rueckmeldung: welcher ESCON liefert keine plausible Drehzahl?
+    // Bei Aenderung sofort, sonst alle 10 s wiederholen, solange etwas fehlt.
+    static uint8_t lastFbBad = 0;
+    static uint32_t lastFbMsgMs = 0;
+    const MotorData *const fbMot[4] = {&MoDataVL, &MoDataVR, &MoDataHL, &MoDataHR};
+    uint8_t fbBad = 0;
+    bool alleAoNull = true;
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        if (!fbMot[i]->fb_ok)
+            fbBad |= (uint8_t)(1u << i);
+        if (fbMot[i]->AO_rpm_mV >= MOTOR_AO_VALID_MIN_MV || fbMot[i]->AO_cur_mV >= MOTOR_AO_VALID_MIN_MV)
+            alleAoNull = false;
+    }
+    // Erst nach 2 s: vorher hat updateMotors() ggf. noch nie gelesen, und VMOT/ESCON laufen an.
+    if (millis() >= 2000 &&
+        (fbBad != lastFbBad || (fbBad && (uint32_t)(millis() - lastFbMsgMs) >= 10000)))
+    {
+        lastFbBad = fbBad;
+        lastFbMsgMs = millis();
+        if (!fbBad)
+            PDS.logf("Motor-Rueckmeldung: alle 4 ESCON OK");
+        else if (alleAoNull)
+            PDS.warn("Motor-Rueckmeldung: ALLE 8 ESCON-Ausgaenge 0 V -- VMOT aus (SW3/Kill)? "
+                     "Sonst Motor-ADC (IC10, CS Pin 30) oder ESCON-Analogausgaenge nicht konfiguriert");
+        else
+            PDS.warn("Motor-Rueckmeldung ungueltig (Drehzahl-AO am Anschlag): VL=%s VR=%s HL=%s HR=%s -- "
+                     "Analogausgang 2 in ESCON Studio auf Ist-Drehzahl stellen",
+                     (fbBad & 1) ? "FEHLT" : "ok", (fbBad & 2) ? "FEHLT" : "ok",
+                     (fbBad & 4) ? "FEHLT" : "ok", (fbBad & 8) ? "FEHLT" : "ok");
+    }
 #endif // D_Mode_Test
 }
 
@@ -1147,7 +1255,35 @@ void systemlib::updateMotors(void)
     MoDataHL.Current = ADC108S102::scaleMotorCur(adc[MotorHL_CUR]);
     MoDataHR.Speed_real = ADC108S102::scaleMotorRpm(adc[MotorHR_RPM]);
     MoDataHR.Current = ADC108S102::scaleMotorCur(adc[MotorHR_CUR]);
+    // Rohspannungen fuer die Diagnose im PDS (Motor_AO_*): stehen sie fest auf
+    // 0 mV bzw. 3300 mV oder bewegen sich beim Fahren nicht, liefert der ESCON
+    // nichts (Analogausgang in ESCON Studio nicht konfiguriert / Leitung offen).
+    MoDataVL.AO_rpm_mV = adc[MotorVL_RPM];
+    MoDataVL.AO_cur_mV = adc[MotorVL_CUR];
+    MoDataVR.AO_rpm_mV = adc[MotorVR_RPM];
+    MoDataVR.AO_cur_mV = adc[MotorVR_CUR];
+    MoDataHL.AO_rpm_mV = adc[MotorHL_RPM];
+    MoDataHL.AO_cur_mV = adc[MotorHL_CUR];
+    MoDataHR.AO_rpm_mV = adc[MotorHR_RPM];
+    MoDataHR.AO_cur_mV = adc[MotorHR_CUR];
+
+    // Plausibilitaet: Ausgang am Anschlag = ESCON liefert nichts. Dann NICHT
+    // -6000 (volle Drehzahl rueckwaerts) melden, sondern 0 -- sonst zeigt das
+    // PDS -100 % und die Odometrie am ESP faehrt mit -6000 rpm davon.
+    auto aoGueltig = [](int16_t mV)
+    { return mV >= MOTOR_AO_VALID_MIN_MV && mV <= MOTOR_AO_VALID_MAX_MV; };
+    MotorData *const motAo[4] = {&MoDataVL, &MoDataVR, &MoDataHL, &MoDataHR};
+    for (uint8_t i = 0; i < 4; i++)
+    {
+        MotorData &m = *motAo[i];
+        m.fb_ok = aoGueltig(m.AO_rpm_mV);
+        if (!m.fb_ok)
+            m.Speed_real = 0.0f;
+        if (!aoGueltig(m.AO_cur_mV))
+            m.Current = 0;
+    }
 #else
+    MoDataVL.fb_ok = MoDataVR.fb_ok = MoDataHL.fb_ok = MoDataHR.fb_ok = true; // ohne Rohwerte nicht pruefbar
     MoDataVL.Speed_real = ADC_Motor.read(MotorVL_RPM, true, true);
     MoDataVL.Current = ADC_Motor.read(MotorVL_CUR, true, false);
     MoDataVR.Speed_real = ADC_Motor.read(MotorVR_RPM, true, true);
@@ -1157,6 +1293,22 @@ void systemlib::updateMotors(void)
     MoDataHR.Speed_real = ADC_Motor.read(MotorHR_RPM, true, true);
     MoDataHR.Current = ADC_Motor.read(MotorHR_CUR, true, false);
 #endif
+
+    // Rueckmeldung auswerten: Richtung, laeuft, Abweichung Soll - Ist.
+    // Vorher wurden Dir_real / is_running / Speed_diff nie gesetzt.
+    auto auswerten = [](MotorData &m)
+    {
+        const float ist = m.Speed_real;
+        m.is_running = fabsf(ist) > MOTOR_RUN_THRESHOLD;
+        if (m.is_running)
+            m.Dir_real = ist > 0.0f; // im Stillstand letzte Richtung behalten
+        const float sollPct = m.Dir ? m.Speed : -m.Speed;
+        m.Speed_diff = sollPct - ist * (100.0f / MOTOR_RPM_FULLSCALE);
+    };
+    auswerten(MoDataVL);
+    auswerten(MoDataVR);
+    auswerten(MoDataHL);
+    auswerten(MoDataHR);
 }
 
 MotorData systemlib::giveMotorData(uint8_t ID)
@@ -1355,17 +1507,18 @@ void systemlib::setupHeadingController(bool useADRC)
         cfgP.dtMax = 0.03f;   // 30 ms -- deckelt Ausreisser, falls das
                               // Hauptprogramm mal laenger braucht
 
-        cfgP.Kp = 1.0f; // Referenzpunkt "unterkritisch": Kp=1 mit Kd=1 (GUI-Defaults,
-                        // lib/PDS/param_config.json) gibt einen gedämpften Schwinger
-                        // statt des frueheren Nachziehens (2.5/0.2 war ungedämpft).
-                        // Mehr Kp = strenger, mehr Kd = ruhiger.
+        cfgP.Kp = 0.6f; // Am Roboter abgestimmt (11.12.): Kp=0.6 mit Kd=0 regelt den
+                        // Sollwinkel sauber ohne Schwingen; die Werte stehen auch in den
+                        // GUI-Defaults (lib/PDS/param_config.json). Mehr Kp = strenger,
+                        // mehr Kd = ruhiger.
         cfgP.Ki = 0;
-        cfgP.Kd = 1.0f;
+        cfgP.Kd = 0.0f;
 
         cfgP.uMin = -1.0f;
         cfgP.uMax = 1.0f;
         cfgP.angleMode = true;               // WICHTIG: kuerzester Drehweg, kein +-pi Sprung
         cfgP.derivativeOnMeasurement = true; // kein Kick bei Sollwinkel-Spruengen
+        cfgP.dSign = HEADING_PID_D_SIGN;     // am Roboter: D war falsch herum, siehe params.h
         cfgP.Tf = 0.02f;                     // D-Anteil filtern (Winkelmessung ist meist verrauscht)
         cfgP.sampleHoldDerivative = true;    // Heading kommt mit <=100 Hz vom ESP, Regler laeuft schneller
         cfgP.derivHoldMax = 0.05f;           // 5 BNO-Perioden ohne neuen Wert -> D = 0

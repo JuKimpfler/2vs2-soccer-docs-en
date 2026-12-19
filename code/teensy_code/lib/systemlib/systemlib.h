@@ -32,13 +32,17 @@ struct MotorData
     bool Enable;
     bool Break;
 
-    // Meassurements
+    // Meassurements (gesetzt in systemlib::updateMotors())
     uint16_t Current;
-    float Speed_real;
-    bool Dir_real;
+    float Speed_real;   ///< ESCON-Drehzahl, +-MOTOR_RPM_FULLSCALE (Vorzeichen = Richtung)
+    bool Dir_real;      ///< true = dreht wie Dir true (Speed_real > 0); bleibt beim Stillstand stehen
 
-    float Speed_diff;
-    bool is_running;
+    float Speed_diff;   ///< Soll - Ist in % (mit Vorzeichen)
+    bool is_running;    ///< |Speed_real| > MOTOR_RUN_THRESHOLD
+
+    int16_t AO_rpm_mV;  ///< Rohspannung am ESCON-Ausgang Drehzahl (AO2) [mV], 0..3300
+    int16_t AO_cur_mV;  ///< Rohspannung am ESCON-Ausgang Strom (AO1) [mV], 0..3300
+    bool fb_ok;         ///< Drehzahl-Rueckmeldung plausibel (AO nicht am Anschlag), sonst Speed_real = 0
 };
 
 /// Ergebnis von systemlib::calculatePosition() — Feldposition mit Guetemass.
@@ -159,6 +163,8 @@ private:
     struct PdsMirror
     {
         float sollVL = 0, sollVR = 0, sollHL = 0, sollHR = 0, sollDR = 0; // % mit Vorzeichen
+        float istVL = 0, istVR = 0, istHL = 0, istHR = 0;                 // % mit Vorzeichen (Speed_real / Vollausschlag)
+        int8_t richtung[4] = {0, 0, 0, 0};                                // VL, VR, HL, HR: +1 / -1 / 0 = steht
         float cpuTemp = 0;        // °C
         float cam1 = 0, cam2 = 0; // °
         float feldRoboX = 0, feldRoboY = 0, feldBallX = 0, feldBallY = 0; // cm, Querformat

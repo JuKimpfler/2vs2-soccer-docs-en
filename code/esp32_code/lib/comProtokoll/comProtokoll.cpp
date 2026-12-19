@@ -21,7 +21,9 @@
 #define LINK_START_DELAY_MS 5000
 #define LINK_START_BURST_MS 2000
 
-// 1 = jede Sekunde den Link-Status ueber USB-Serial ausgeben (Monitor waehrend des Tests offen lassen)
+// 1 = jede Sekunde den Link-Status ueber USB-Serial ausgeben (Monitor waehrend des Tests offen lassen).
+// NIE im Spiel auf 1 lassen: mit serieller Ausgabe laeuft der XIAO ESP32-S3 erst los,
+// wenn am PC ein serieller Monitor offen ist.
 #define LINK_DEBUG 0
 
 
@@ -76,6 +78,14 @@ void DataSync::begin() {
   serialLink.addFloat(31, BatteryVoltage2,SYNC_SEND, 0.05f, SYNC_PRIO_LOW);     // 50 mV
   serialLink.addFloat(32, BallPath,       SYNC_RECEIVE);
   serialLink.addFloat(33, BallPath2,      SYNC_SEND, 1.0f, SYNC_PRIO_NORMAL);   // 1 cm
+  // Radar-Messwerte an den Teensy (IDs 34..49): je Sensor Dist, Staerke,
+  // Peaks, OK. Index = RadarPos: 0 = Vo, 1 = Re, 2 = Hi, 3 = Li.
+  for (uint8_t i = 0; i < 4; i++) {
+    serialLink.addInt  (34 + i, Radar_Dist[i],     SYNC_SEND, SYNC_PRIO_NORMAL);
+    serialLink.addInt  (38 + i, Radar_Strenght[i], SYNC_SEND, SYNC_PRIO_LOW);
+    serialLink.addInt  (42 + i, Radar_Peaks[i],    SYNC_SEND, SYNC_PRIO_LOW);
+    serialLink.addBool (46 + i, Radar_Con[i],      SYNC_SEND, SYNC_PRIO_HIGH);
+  }
   serialLink.setTxRate(LINK_TX_RATE_BPS, LINK_TX_BURST);
   serialLink.setStartupDelay(LINK_START_DELAY_MS);
   serialLink.setStartupBurst(LINK_START_BURST_MS);
@@ -90,6 +100,7 @@ uint32_t DataSync::rxPeak()  { return serialLink.rxPeak(); }
 uint32_t DataSync::txStalled()  { return serialLink.txStalled(); }
 uint32_t DataSync::txNoBudget() { return serialLink.txNoBudget(); }
 uint8_t  DataSync::txQueued()   { return serialLink.txQueued(); }
+uint8_t  DataSync::regFailed()  { return serialLink.regFailed(); }
 
 void DataSync::update() {
   serialLink.update();

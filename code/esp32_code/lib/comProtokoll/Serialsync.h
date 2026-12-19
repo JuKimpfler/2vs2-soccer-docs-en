@@ -63,7 +63,10 @@ enum SyncPrio : uint8_t {
 
 class SerialSync {
 public:
-  static const uint8_t  MAX_VARS     = 40;
+  // Muss >= der Zahl der add*()-Aufrufe sein (Stand 12/26: 49 -- IDs 1..49).
+  // Frueher 40: die Radar-Werte ab der 41. Anmeldung (Re-OK, Hi, Li) wurden
+  // stillschweigend verworfen. Ueberzaehlige Anmeldungen zaehlt regFailed().
+  static const uint8_t  MAX_VARS     = 64;
   static const uint32_t HEARTBEAT_MS = 500;
   static const uint32_t TIMEOUT_MS   = 1500;
   static const uint32_t REFRESH_MS   = 1000;   // 0 = Refresh aus (setRefreshInterval)
@@ -163,6 +166,10 @@ public:
 
   bool started() const { return _started; }
 
+  // Anmeldungen, die add*() abgelehnt hat (MAX_VARS voll, ID 0, ungueltige Prioritaet).
+  // Muss 0 sein -- sonst fehlen Werte auf der Leitung, ohne dass es sonst auffaellt.
+  uint8_t regFailed() const { return _regFailed; }
+
   // Diagnose: kommen Bytes an? Sind die Pakete gueltig?
   uint32_t rxBytes() const { return _rxBytes; }   // alle empfangenen Bytes
   uint32_t rxOk()    const { return _rxOk; }      // Pakete mit richtiger Pruefsumme
@@ -205,6 +212,7 @@ private:
   bool     _master;
   Var      _vars[MAX_VARS];
   uint8_t  _count  = 0;
+  uint8_t  _regFailed = 0;
   uint8_t  _queued = 0;
   uint8_t  _buf[PKT];
   uint8_t  _n = 0;
@@ -231,7 +239,10 @@ private:
   uint16_t _deadlineMs[SYNC_PRIO_COUNT]    = {   3,  15,  60, 400 };
 
   bool reg(uint8_t id, uint8_t type, void *ptr, SyncDir dir, float thr, SyncPrio prio) {
-    if (_count >= MAX_VARS || id == 0 || prio >= SYNC_PRIO_COUNT) return false;
+    if (_count >= MAX_VARS || id == 0 || prio >= SYNC_PRIO_COUNT) {
+      if (_regFailed < 255) _regFailed++;
+      return false;
+    }
     Var &v = _vars[_count++];
     v.id = id; v.type = type; v.dir = dir; v.prio = (uint8_t)prio;
     v.ptr = ptr; v.threshold = thr;

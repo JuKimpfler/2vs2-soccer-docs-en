@@ -22,6 +22,7 @@ public:
   uint32_t txStalled();      // TX-Puffer war voll, Paket wurde zurueckgestellt
   uint32_t txNoBudget();     // Sendebudget erschoepft, Rest wartet auf den naechsten Aufruf
   uint8_t  txQueued();       // Werte, die gerade auf einen Sendeplatz warten
+  uint8_t  regFailed();      // von SerialSync abgelehnte Anmeldungen (muss 0 sein)
   uint32_t uartErrors();     // UART-Fehlerflags (Overrun/Framing/Noise), vom Treiber nie geloescht
   uint32_t uartOverruns();   // davon Overruns (Empfaenger ist danach gesperrt, bis das Flag geloescht wird)
 

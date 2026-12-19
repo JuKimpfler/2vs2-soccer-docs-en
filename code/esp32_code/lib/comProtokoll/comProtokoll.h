@@ -22,6 +22,7 @@ public:
   uint32_t txStalled();   // TX-Puffer war voll, Paket wurde zurueckgestellt
   uint32_t txNoBudget();  // Sendebudget erschoepft, Rest wartet auf den naechsten Aufruf
   uint8_t  txQueued();    // Werte, die gerade auf einen Sendeplatz warten
+  uint8_t  regFailed();      // von SerialSync abgelehnte Anmeldungen (muss 0 sein)
 
 
   int32_t Cycle_time;
@@ -63,4 +64,10 @@ public:
   int32_t Strategie2;
   float BatteryVoltage2; // V
   float BallPath2 = -1;  // cm, -1 = unbekannt
+
+  // ── Radar (XM125) an den Teensy: Index = RadarPos (RadarVo=0, RadarRe=1, RadarHi=2, RadarLi=3) ──
+  int32_t Radar_Dist[4];     // Peak 0, Counts (KEIN mm, siehe lib/XM125), alpha-beta-gefiltert
+  int32_t Radar_Strenght[4]; // Signalstaerke von Peak 0 [mdB]
+  int32_t Radar_Peaks[4];    // Anzahl erkannter Peaks (0 = nichts gesehen)
+  bool Radar_Con[4];         // true = Sensor antwortet und ist konfiguriert
 };

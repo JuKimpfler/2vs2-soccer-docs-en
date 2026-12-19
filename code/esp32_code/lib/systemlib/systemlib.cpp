@@ -12,12 +12,23 @@ elapsedMillis lastvaliddata_Radar_Y;
 
 /* -------------- System Worker -------------- */
 
+// Link zum Teensy waehrend blockierender Radar-Phasen (Einrichten, Kalibrieren,
+// Wiederanlauf) weiter bedienen -- sonst reisst er nach TIMEOUT_MS (1,5 s) ab
+// und der Teensy sperrt die Motoren (SW_FAILSAFE_KILL).
+static DataSync *s_idleLink = nullptr;
+static void radarIdle() { if (s_idleLink) s_idleLink->poll(); }
+
 void systemlib::initialize()
 {
     Wire.begin();
     Wire.setClock(I2C_BUS_HZ);
 
     datasync.begin();
+    s_idleLink = &datasync;
+    XM125Base::setIdleHook(radarIdle);
+    // Abgelehnte Link-Anmeldungen (datasync.regFailed()) meldet der Teensy im
+    // PDS -- hier bewusst KEINE serielle Ausgabe (XIAO ESP32-S3 startet sonst
+    // erst mit offenem seriellen Monitor).
 
     BNO.init();
     calibBNO();
@@ -63,6 +74,17 @@ void systemlib::readSensors(void)
     datasync.poll();
     Radar.update();
     datasync.poll();
+
+    // Radar-Messwerte einzeln an den Teensy (dort PDS-Kanaele 140..155,
+    // siehe teensy_code lib/PDS/pds_channels.h). Index = RadarPos:
+    // 0 = Vo (vorne), 1 = Re (rechts), 2 = Hi (hinten), 3 = Li (links).
+    for (uint8_t i = 0; i < Radar.giveCount(); i++)
+    {
+        datasync.Radar_Dist[i] = Radar[i].Dist;
+        datasync.Radar_Strenght[i] = Radar[i].Strenght;
+        datasync.Radar_Peaks[i] = Radar[i].Peaks;
+        datasync.Radar_Con[i] = Radar[i].isCon;
+    }
 
     float motorRpm[4] = { datasync.Motor_SpeedVL, datasync.Motor_SpeedVR, datasync.Motor_SpeedHL, datasync.Motor_SpeedHR };
     static float lastHeadingOdo = BNO_OrbitDir;

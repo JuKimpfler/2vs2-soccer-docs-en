@@ -49,8 +49,8 @@
 //           "toggle" | "button"      (Bools; button + momentary = Taster)
 
 static const ParamDef PARAM_SLOW_FLOATS[] = {
-     {  0, "PID_P",  "slider",   0.0f,  10.0f, 0.05f,  1.0f, "Regler" },
-     {  1, "PID_D",  "slider",   0.0f,   5.0f, 0.01f,  1.0f, "Regler" },
+     {  0, "PID_P",  "slider",   0.0f,  10.0f, 0.05f,  0.6f, "Regler" },
+     {  1, "PID_D",  "slider",   0.0f,   5.0f, 0.01f,  0.0f, "Regler" },
      {  2, "Multi",  "slider",   0.0f,   5.0f, 0.01f,  0.8f, "Regler" },
 };
 static constexpr size_t PARAM_SLOW_FLOATS_COUNT =

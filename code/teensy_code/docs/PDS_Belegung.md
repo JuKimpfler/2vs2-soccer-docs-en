@@ -44,10 +44,11 @@ Editor verschobene Overlays. Was bleiben soll, gehört in `channel_config.h`.
 | **116 – 123** | IR-Ring, TSSP 1 – 8 |
 | **124 – 138** | SwitchBoard |
 | **140 – 155** | Radar (Werte kommen per SerialSync vom ESP32) |
-| **156 – 193** | der Sketch: `PDS.plot()` / `PDS.track()` |
+| **156 – 167** | Motor-Diagnose: ESCON-Rohspannungen, Ist-Richtung |
+| **168 – 193** | der Sketch: `PDS.plot()` / `PDS.track()` |
 | 194 – 199 | `PDS.enableSelfDiagnostics()`, falls benutzt |
 
-Dass der Sketch erst bei 156 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=156` in
+Dass der Sketch erst bei 168 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=168` in
 [`platformio.ini`](../platformio.ini). Ein kleinerer Wert bricht den Build ab
 (`static_assert` vor `setupPDS()`).
 
@@ -80,7 +81,7 @@ Dass der Sketch erst bei 156 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=156` in
 
 | Kanal | Name | Einheit | Quelle |
 |---|---|---|---|
-| `20`–`23` | Motor_Ist_VL / VR / HL / HR | % | `MoData*.Speed_real` (ESCON-Rückmeldung) |
+| `20`–`23` | Motor_Ist_VL / VR / HL / HR | % | `MoData*.Speed_real` (ESCON-Rückmeldung) / `PDS_MOTOR_IST_FULLSCALE` × 100 |
 | `24`–`27` | Motor_Soll_VL / VR / HL / HR | % | Sollwert **mit Vorzeichen** (+ = `Dir` true) |
 | `28` | Dribbler_Soll | % | |
 | `29` | Motoren_gesperrt | 0/1 | Kill-Schalter oder SwitchBoard ungültig |
@@ -157,6 +158,19 @@ Hi (hinten), Li (links).
 Die Tabelle „Radar (ESP)" hängt in der Main-Ansicht (`channel_config.h`);
 gebunden werden die Kanäle in `systemlib::setupPDS()`.
 
+### Motor-Diagnose (ESCON-Rückmeldung roh)
+
+| Kanal | Name | Einheit | Quelle |
+|---|---|---|---|
+| `156`–`159` | Motor_AO_Drehz_VL … _HR | mV | `MoData*.AO_rpm_mV`, Rohspannung ESCON AO2 (Mitte 1650 = steht) |
+| `160`–`163` | Motor_AO_Strom_VL … _HR | mV | `MoData*.AO_cur_mV`, Rohspannung ESCON AO1 |
+| `164`–`167` | Motor_Richtung_VL … _HR | −1/0/+1 | aus `Speed_real`: +1 = dreht wie `Dir` true, 0 = steht |
+
+Bewegt sich `Motor_AO_Drehz_*` beim Fahren nicht (fest 0, 1650 oder 3300 mV), liefert
+der ESCON keine Drehzahl: Analogausgang 2 in ESCON Studio auf „Actual Speed“
+(0 V … 3,3 V = −N … +N) stellen bzw. Leitung prüfen. Bewegt er sich, aber
+`Motor_Ist_*` bleibt 0, passt `MOTOR_RPM_FULLSCALE` (params.h) nicht.
+
 ### Eigene Werte dazunehmen
 
 Im Sketch, ohne Kanalnummer und ohne Eintrag in einer Tabelle:
@@ -166,7 +180,7 @@ PDS.track("Fahrt_Winkel", &angle, "°");   // einmal in setup(), Zeiger gebunden
 PDS.plot("Ball_X", ballX);                // direkt im loop()
 ```
 
-Die Kanalnummer vergibt PDS selbst (ab 156), der Name geht automatisch an die
+Die Kanalnummer vergibt PDS selbst (ab 168), der Name geht automatisch an die
 GUI. Soll ein Wert in eine Ansicht: Nummer in `pds_channels.h` eintragen, in
 `setupPDS()` binden, in `channel_config.h` anzeigen.
 

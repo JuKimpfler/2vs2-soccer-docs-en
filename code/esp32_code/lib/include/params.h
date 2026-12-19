@@ -36,7 +36,7 @@
 #define SYS_EN_RADAR 1       // 4x XM125 -- Start kostet mehrere Sekunden Kalibrierung
 #endif
 #ifndef I2C_BUS_HZ
-#define I2C_BUS_HZ 1000000   // Takt des ESP-I2C (BNO055, XM125, SwitchBoard). Datenblatt: 400 kHz -> 400000 empfohlen, siehe Zykluszeit_Analyse.md
+#define I2C_BUS_HZ 400000    // Takt des ESP-I2C (BNO055, XM125, SwitchBoard). 400 kHz = Datenblatt-Maximum des BNO055; 1 MHz lag ausserhalb der BNO-Spezifikation und macht den Bus mit 4 Radaren stoeranfaellig. Kostet etwas Zykluszeit, siehe Zykluszeit_Analyse.md
 #endif
 #ifndef SW_READ_PERIOD_MS
 #define SW_READ_PERIOD_MS 50 // SwitchBoard nur alle 50 ms lesen

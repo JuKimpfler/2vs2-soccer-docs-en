@@ -1229,11 +1229,15 @@ void Move::setOmniWheelVek(float vx, float vy, float omega)
 {
     float w[4];
     static const float wheelAngles[4] = {45, 315, 135, 225};
+    static constexpr float wheelSign[4] = {WHEEL_SIGN_VL, WHEEL_SIGN_VR, WHEEL_SIGN_HL, WHEEL_SIGN_HR};
     for (int i = 0; i < 4; ++i)
     {
         // MOVE_OMEGA_SIGN (params.h): das Vorzeichen, mit dem der Drehanteil
         // gegen den BNO-Heading wirkt -- falsch herum laeuft der Regler davon.
-        w[i] = -sinf(wheelAngles[i] * DEG_TO_RAD) * -vx + cosf(wheelAngles[i] * DEG_TO_RAD) * vy + MOVE_OMEGA_SIGN * omega;
+        // WHEEL_SIGN_* / MOVE_WHEEL_ANGLE_OFFSET (params.h): Hardware-
+        // Kalibrierung je Rad, siehe docs/Tastenbelegung.md.
+        const float th = (wheelAngles[i] + MOVE_WHEEL_ANGLE_OFFSET) * DEG_TO_RAD;
+        w[i] = wheelSign[i] * (-sinf(th) * -vx + cosf(th) * vy + MOVE_OMEGA_SIGN * omega);
         w[i] = constrain(w[i], -100, 100);
     }
     hooks.setWheel(0, (int8_t)w[0], true, false);
@@ -1255,16 +1259,25 @@ void Move::setOmniWheelDir(float directionDeg, uint8_t speedPercent, float omega
     float directionRad = directionDeg * DEG_TO_RAD;
     float speedNorm = speedPercent / 100.0f; // 0..1
 
-    // Fahrtrichtung 0 Grad = +Y (vorne), positiv = gegen den Uhrzeigersinn.
-    // Der Mix unten antwortet gespiegelt (vx wirkt nach RECHTS statt nach
-    // links): am Roboter nachgemessen -- (vx, vy) = (cos, sin) fuhr 90 Grad
-    // nach links, (sin, -cos) rueckwaerts, (sin, cos) faehrt den Winkel.
-    float vx = sinf(directionRad) * speedNorm * 100;
-    float vy = MOVE_VY_SIGN * cosf(directionRad) * speedNorm * 100;
+    // Fahrtrichtung 0 Grad = vorne, positiv = gegen den Uhrzeigersinn (links).
+    //
+    // Was die beiden Eingaenge des Rad-Mix unten am Roboter bewirken, folgt aus
+    // der Rad-Geometrie (VL 45, VR 315, HL 135, HR 225) und dem Drehsinn der
+    // Raeder: +omega auf allen vier Raedern dreht im UHRZEIGERSINN (params.h,
+    // MOVE_OMEGA_SIGN). Damit gilt:
+    //   vx-Eingang (VL+, VR-, HL+, HR-)  -> faehrt nach VORNE
+    //   vy-Eingang (VL+, VR+, HL-, HR-)  -> faehrt nach RECHTS
+    // Am Roboter bestaetigt (18.12.26): (vx, vy) = (sin, cos) fuhr bei 0 Grad
+    // 90 Grad nach rechts -- der Vorwaertsanteil lag auf dem Seiten-Eingang.
+    // Deshalb: vorne = cos auf vx, links = sin mit Minus auf vy (vy zeigt rechts).
+    float vx = MOVE_FWD_SIGN * cosf(directionRad) * speedNorm * 100;
+    float vy = -sinf(directionRad) * speedNorm * 100;
 
+    static constexpr float wheelSign[4] = {WHEEL_SIGN_VL, WHEEL_SIGN_VR, WHEEL_SIGN_HL, WHEEL_SIGN_HR};
     for (int i = 0; i < 4; ++i)
     {
-        w[i] = -sinf(wheelAngles[i] * DEG_TO_RAD) * -vx + cosf(wheelAngles[i] * DEG_TO_RAD) * vy + MOVE_OMEGA_SIGN * omega;
+        const float th = (wheelAngles[i] + MOVE_WHEEL_ANGLE_OFFSET) * DEG_TO_RAD;
+        w[i] = wheelSign[i] * (-sinf(th) * -vx + cosf(th) * vy + MOVE_OMEGA_SIGN * omega);
         w[i] = constrain(w[i], -100, 100);
     }
 

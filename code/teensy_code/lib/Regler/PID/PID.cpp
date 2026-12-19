@@ -116,6 +116,7 @@ float PID::update(float setpoint, float measurement, float dt) {
     // Ergebnis dem klassischen Kd*d(error)/dt entspricht.
     dTerm_ = cfg_.derivativeOnMeasurement ? -cfg_.Kd * filteredDeriv_
                                            :  cfg_.Kd * filteredDeriv_;
+    dTerm_ *= cfg_.dSign; // Strecken-Vorzeichen, Default +1 (siehe PIDConfig::dSign)
 
     // --- I-Anteil mit Anti-Windup (konditionale Integration) ---
     // Zuerst pruefen, ob die (noch unbegrenzte) Stellgroesse mit dem

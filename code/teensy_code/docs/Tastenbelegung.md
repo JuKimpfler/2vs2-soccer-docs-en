@@ -38,6 +38,28 @@ Im Motor-Test (SW5) treiben die gehaltenen Taster einzeln einen Motor:
 BTN1 = HR, BTN2 = HL, BTN3 = VL, BTN5 = VR (BTN4 ohne Funktion).
 Die Taster sind aktiv-LOW: gedrueckt = 0 (daher die Invertierung im Sketch).
 
+## Fahrtrichtung kalibrieren (WHEEL_SIGN_* / MOVE_WHEEL_ANGLE_OFFSET, params.h)
+
+Der Motor-Test zeigt nur, WELCHES Rad anlaeuft -- nicht, in welche Richtung es
+dreht. Die Drehrichtung je Rad ueber die Fahrt kalibrieren:
+
+1. SW2 (gerade ausfahren): der Roboter soll nach VORN fahren.
+2. Beobachtung -> Vorzeichen in params.h setzen:
+
+   | Fahrt                  | Aenderung                              |
+   |------------------------|----------------------------------------|
+   | gerade rueckwaerts     | alle vier WHEEL_SIGN_* auf -1          |
+   | schraeg vor-links      | VL oder HR auf -1 (ausprobieren)       |
+   | schraeg vor-rechts     | VR oder HL auf -1 (ausprobieren)       |
+   | schraeg zurueck-links  | nur VR korrekt: VL, HL, HR auf -1      |
+   | schraeg zurueck-rechts | VL, VR, HL auf -1 (nur HR korrekt)     |
+
+   Passt die Fahrt danach noch nicht, den anderen Kandidaten der Zeile testen.
+3. SW1 (PID) pruefen: die Rotation muss weiter rein auf der Stelle laufen.
+4. Fahrt schraeg in KONSTANTEM Winkel, obwohl alle Vorzeichen stimmen:
+   MOVE_WHEEL_ANGLE_OFFSET (params.h) auf den beobachteten Winkel setzen
+   (Vorzeichen ausprobieren, z.B. +/-45).
+
 ## Config-Anzeige (NeoPixel)
 
 Einstellbar mit Button 3, nur außerhalb des Spiels. Im Spiel sind alle LEDs aus. Configs: Speed, Dribbler an/aus (erweiterbar, siehe `lib/ConfigMenu/ConfigMenu.md`).

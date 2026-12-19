@@ -17,7 +17,8 @@ void esp_link::begin() {
     esp_wifi_set_channel(LINK_CHANNEL, WIFI_SECOND_CHAN_NONE);
 
     //Serial.print("Meine MAC: ");
-    Serial.println(WiFi.macAddress());
+    // KEINE serielle Ausgabe: der XIAO ESP32-S3 startet sonst erst mit offenem seriellen Monitor.
+    //Serial.println(WiFi.macAddress());
 
     if (esp_now_init() != ESP_OK) {
         //Serial.println("ESP-NOW Init fehlgeschlagen");

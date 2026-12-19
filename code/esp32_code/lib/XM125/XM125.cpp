@@ -5,6 +5,16 @@
 
 #include "XM125.h"
 
+void (*XM125Base::_idleHook)() = nullptr;
+
+void XM125Base::idleWait(uint32_t ms) {
+    const uint32_t start = millis();
+    do {
+        if (_idleHook) _idleHook();
+        delay(1);
+    } while (millis() - start < ms);
+}
+
 XM125Base::XM125Base(uint8_t i2cAddr, int8_t wakePin, int8_t intPin)
     : _wire(nullptr)
     , _addr(i2cAddr)
@@ -44,6 +54,7 @@ bool XM125Base::wakeUp(uint32_t timeoutMs) {
         uint32_t start = millis();
         while (digitalRead(_intPin) == LOW) {
             if (millis() - start > timeoutMs) return false;
+            if (_idleHook) _idleHook();
         }
         return true;
     }
@@ -56,7 +67,7 @@ bool XM125Base::wakeUp(uint32_t timeoutMs) {
     uint32_t start = millis();
     do {
         if (isConnected()) return true;
-        delay(20);
+        idleWait(20);
     } while (millis() - start < timeoutMs);
     return false;
 }
@@ -79,7 +90,7 @@ bool XM125Base::resetModule(uint32_t timeoutMs) {
 
     // Waehrend des Bootvorgangs antwortet der Sensor gar nicht -- in dieser
     // Zeit auf dem Bus nachzufragen bringt nur NAKs.
-    delay(XM125_RESET_BOOT_DELAY_MS);
+    idleWait(XM125_RESET_BOOT_DELAY_MS);
 
     const uint32_t start = millis();
 
@@ -95,7 +106,7 @@ bool XM125Base::resetModule(uint32_t timeoutMs) {
         if (_readReg(XM125_REG_DETECTOR_STATUS, status) && !statusBusy(status)) {
             return !statusError(status);
         }
-        delay(XM125_RESET_POLL_INTERVAL_MS);
+        idleWait(XM125_RESET_POLL_INTERVAL_MS);
     }
     return false; // Timeout: Sensor meldet sich nicht bereit
 }
@@ -185,6 +196,7 @@ bool XM125Base::_waitNotBusy(uint32_t timeoutMs, uint32_t& lastStatus) {
     do {
         if (!_readReg(XM125_REG_DETECTOR_STATUS, lastStatus)) return false;
         if (!statusBusy(lastStatus)) return true;
+        if (_idleHook) _idleHook();
     } while (millis() - start < timeoutMs);
     return false; // Timeout, Sensor noch BUSY
 }

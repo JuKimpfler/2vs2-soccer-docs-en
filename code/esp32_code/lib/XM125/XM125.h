@@ -156,7 +156,19 @@ public:
 
     uint8_t getAddress() const { return _addr; }
 
+    /**
+     * Wird in allen blockierenden Wartephasen (wakeUp, Kalibrierung, Neustart)
+     * immer wieder aufgerufen -- z.B. um den UART-Link zum Teensy weiter zu
+     * bedienen, waehrend ein Sensor bis zu einige Sekunden einrichtet. Ohne das
+     * faellt der Link waehrend jedes Radar-Setups aus (Teensy: TIMEOUT_MS 1500).
+     * nullptr = aus.
+     */
+    static void setIdleHook(void (*hook)()) { _idleHook = hook; }
+    /** Wie delay(), ruft dabei aber den Idle-Hook auf. */
+    static void idleWait(uint32_t ms);
+
 protected:
+    static void (*_idleHook)();
     TwoWire* _wire;
     uint8_t  _addr;
     int8_t   _wakePin;
