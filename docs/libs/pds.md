@@ -75,7 +75,8 @@ The `Radar (ESP)` table is shown in the Main view. Radar distances are counts,
 not millimetres; see [Radar](../sensors/radar.md#data-model-radardata).
 Radar values are cleared when a sensor is marked dead, rather than leaving a
 stale measurement on display. The PDS diagnostic box also reports ESP-link and
-radar status, and warns when motor feedback is implausible.
+radar status, and warns when motor feedback is implausible. Radar status is
+reported on changes and repeated every five seconds while the ESP link is up.
 
 ---
 
