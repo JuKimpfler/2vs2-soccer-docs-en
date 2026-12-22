@@ -56,6 +56,7 @@ extra_script.py         registers custom targets (build+BT upload Node1/2/both)
 - The PDS library (telemetry/remote control) lives in `lib/PDS` and is a copy from the `Robotic_PDS` repo; it is updated with `python tools/sync_pds.py`.
 - Channel assignment: [PDS channel allocation](libs/pds.md#channel-allocation); channel plan: `lib/PDS/pds_channels.h`.
 - Optional switchable fine settings (commented out in the ini): descriptor repetition, event queue, firmware version for the GUI, GUI settings, non-blocking operation (`PDS_UPDATE_BUDGET_US`, `PDS_UPDATE_PANIC_US`, RX byte budget).
+- Motor feedback is considered plausible when AO2 is between 100 and 3200 mV. Outside that range, `updateMotors()` sets the measured speed to 0 rather than treating an output rail as full reverse speed in PDS and odometry; implausible AO1 readings set the current to 0. The raw voltages remain visible for diagnosis.
 
 ## `systemlib` — the main library
 
