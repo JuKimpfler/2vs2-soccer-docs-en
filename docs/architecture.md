@@ -32,6 +32,8 @@ The split follows the code: everything that needs time budgets on the Teensy (ta
 
 The serial packet format stays 8 bytes. Changed values are queued by their `SyncPrio` and sent by the scheduler with the earliest deadline first; minimum intervals per value limit frequent changes. A token bucket limits the send rate to **40,000 bytes/s** with an **80-byte burst** by default. Before writing, the sender checks `availableForWrite()` so a full TX buffer does not block the loop. The priority classes range from CRITICAL (e.g. position, heading, wheel speeds) via HIGH (states and ball position) and NORMAL (partner data) to LOW (diagnostic values such as cycle times and battery voltage).
 
+SerialSync can register up to **64 variables**; the current link registers **49 values** (IDs 1–49). Rejected registrations are counted by `regFailed()` and reported once by the Teensy as a PDS error.
+
 The default values for minimum interval and deadline are:
 
 | Priority | Minimum interval per value | Deadline |
@@ -59,6 +61,9 @@ The default values for minimum interval and deadline are:
 | `SW_Bits` | SwitchBoard state (ESP reads IC1/IC2, Teensy evaluates) |
 | `Sensor_Mask` | which sensors the SensorGuard on the ESP has switched off |
 | `Cycle_min/avg/max`, `Cycle_time` | loop times of the ESP32 in µs (1 s window) — the Teensy outputs them |
+| `Radar_Dist[4]`, `Radar_Strenght[4]`, `Radar_Peaks[4]`, `Radar_Con[4]` | XM125 values for front, right, back and left (SerialSync IDs 34–49) |
+
+The Teensy's PDS channels 140–155 mirror the radar values; motor diagnostics use 156–167, and sketch channels start at 168.
 
 ### Teensy → ESP32
 
@@ -106,7 +111,7 @@ The path of the cycle time in the code:
 1. The ESP32 stops the cycle time in `loop()` (`elapsedMicros cycle_tim`).
 2. `sys.guards.endCycle(...)` maintains min/avg/max over a 1 s window.
 3. The values land as `Cycle_min/avg/max/Cycle_time` in the `DataSync`.
-4. The Teensy outputs them via PDS (systemlib channels, 0–139) — so you can see on the debug/GUI client immediately when the ESP stumbles.
+4. The Teensy outputs them via PDS (system channels 0–138, radar 140–155, motor diagnostics 156–167; sketch channels from 168) — so you can see on the debug/GUI client immediately when the ESP stumbles.
 
 ## Tactics state machine (Teensy)
 

@@ -160,6 +160,11 @@ active `Kp` is retained) and produces a one-time warning, avoiding D-only
 heading control. PDS test plots include the target/error/output, GUI and
 active PID values, wheel omega, and movement progress/arrival status.
 
+``` mermaid
+--8<-- "diagrams/test-sketch-flow.mmd"
+```
+[:material-download: download `test-sketch-flow.mmd`](diagrams/test-sketch-flow.mmd){: download }
+
 ### Drive-direction calibration
 
 Use SW3 (straight drive) to check the forward direction, SW5 to check which
