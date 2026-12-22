@@ -18,9 +18,9 @@ The mapping lives in `RadarPos` from `enum.h` — **not** in ascending address o
 | Position | Enum value | I2C address |
 |---|---|---|
 | front (`RadarVo`) | 0 | 0x55 |
-| right (`RadarRe`) | 1 | 0x54 |
-| back (`RadarHi`) | 2 | 0x53 |
-| left (`RadarLi`) | 3 | 0x52 |
+| right (`RadarRe`) | 1 | 0x57 |
+| back (`RadarHi`) | 2 | 0x52 |
+| left (`RadarLi`) | 3 | 0x54 |
 
 Access in code: `Radar[RadarVo].Dist` etc.
 
@@ -51,6 +51,8 @@ The decoupling runs through the XM125 driver below: each I2C transaction is only
 - `RADAR_MAX_CONSEC_FAILURES` = **5** failed attempts in a row → the sensor is marked dead (`markDead`).
 - After `RADAR_REINIT_INTERVAL_MS` = **500 ms** a dead sensor is polled again — the SensorGuard (see [SensorGuard](sensorguard.md)) doubles that interval up to 30 s.
 - When a sensor is marked dead, its published measurements are cleared to zero so stale values are not mistaken for live data.
+
+At startup, `RadarArray::begin()` waits up to **1.5 s once** for all four sensor addresses, rather than waiting separately for each missing sensor. Before a blocking setup or retry, it pings the address and skips the setup if the sensor does not respond. An idle hook services the SerialSync link to the Teensy during necessary waits.
 
 ## API overview (`RadarArray`)
 

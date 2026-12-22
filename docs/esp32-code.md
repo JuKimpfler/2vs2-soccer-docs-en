@@ -19,6 +19,7 @@ platformio.ini           PlatformIO configuration
 - Environments: `seeed_xiao_esp32s3` (default) and `seeed_xiao_esp32c3`, Arduino framework
 - Only external dependency: `pfeerick/elapsedMillis@^1.0.6` — everything else (radar, IMU, buses) is a library inside the repo
 - `monitor_dtr = 0`, `monitor_rts = 0` (XIAO serial)
+- The shared I²C bus for the BNO055, radar and SwitchBoard runs at 400 kHz (`I2C_BUS_HZ`).
 
 ## Main program: `src/Main.cpp` (87 lines)
 
@@ -94,13 +95,15 @@ Interesting aspects of this structure:
 `lib/RadarArray/RadarArray.md` in the repo describes the 4 XM125 sensors; the library solves the central problem: one XM125 needs several ms per measurement — queried serially that would blow up the cycle.
 
 - **Non-blocking:** each radar measurement runs over several cyclic steps (trigger → check for result → read out), distributed across many loop cycles. Only ~1 ms of work falls into each cycle, no waiting pauses.
+- **Startup and recovery:** at boot, the array waits up to 1.5 s once for all four sensor addresses. Before a blocking setup or retry, it pings the address so a missing sensor does not stall the loop. An idle hook continues servicing the Teensy link during necessary waits.
+- **Diagnostics:** USB/serial output is disabled in the game firmware because the XIAO ESP32-S3 otherwise waits for a serial monitor to be opened. Radar and link status are sent to the Teensy and shown in the PDS diagnostic box.
 - **Data record:** `RadarData { Dist, DistRaw, Strenght, Peaks, isCon, Time }` —
   - `Dist` is the **alpha-beta-filtered value in counts**, `DistRaw` the unfiltered one (for the position fusion); counts, not directly mm
   - `Strenght` = signal quality of the peak,
   - `Peaks` = number of reflections found,
   - `isCon` = connection to the sensor is up,
   - `Time` = timestamp of the measurement (basis for the age/certainty decay).
-- **Sensor order:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x57), `RadarHi = 2` (0x52), `RadarLi = 3` (0x54) — front/right/back/left.
+- **Sensor order:** `RadarVo = 0` (0x55), `RadarRe = 1` (0x57), `RadarHi = 2` (0x52), `RadarLi = 3` (0x54) — front/right/back/left. Their distance, signal-strength, peak-count and connection-status values are sent to the Teensy over SerialSync (IDs 34–49).
 - A detailed sub-chapter on the XM125 driver and the radar wiring: [Sensor libraries](sensors/radar.md).
 
 ## Position determination (systemlib on the ESP32)

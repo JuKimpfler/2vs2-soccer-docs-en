@@ -145,6 +145,7 @@ A device can be moved to the other bus by changing the alias here (e.g.
 
 | Define | Value | Meaning |
 |---|---|---|
+| `I2C_BUS_HZ` | `400000` | shared ESP I²C bus clock for the BNO055, XM125 and SwitchBoard |
 | `BNO_ADDRESS` | `0x28` | [BNO055](../sensors/bno055.md) |
 | `IR_ADDRESS` | `0x0A` | [IR ring](../sensors/ir-ring.md) |
 | `INA_MAIN_ADDRESS` / `INA_MOTOR_ADDRESS` / `INA_DRIB_ADDRESS` | `0x40` / `0x41` / `0x45` | [INA219](../sensors/ina219.md) battery / VMOT / VDrib |
@@ -158,7 +159,7 @@ A device can be moved to the other bus by changing the alias here (e.g.
 | Constant | Value | Meaning |
 |---|---|---|
 | `RADAR_NUM_SENSORS` | `4` | number of [XM125](../sensors/radar.md) modules |
-| `RADAR_SENSOR_ADDRS` | `0x51`…`0x54` | I²C addresses, set in hardware |
+| `RADAR_SENSOR_ADDRS` | `0x55`, `0x57`, `0x52`, `0x54` | I²C addresses in front, right, back, left order |
 | `RADAR_WAKE_PIN` / `RADAR_INT_PIN` | `-1` | `WAKE_UP`/`MCU_INT` deliberately not wired |
 
 **Tuned to a straight wooden wall up to 2.5 m** — these four values are the
@@ -172,7 +173,7 @@ result of calibration and the only place to readjust:
 | `RADAR_THRESHOLD_SENSITIVITY` | `750` | 0.75 instead of the default 0.50 — CFAR lets weak wall peaks through |
 | `RADAR_MEASURE_TIMEOUT_MS` | `3000` | PROFILE5 + high signal quality takes longer than the 1000 ms default; goes into the library via `setMeasureTimeout()` |
 | `RADAR_PEAKS_TO_FETCH` | `1` | how many peaks per measurement are actually fetched from the sensor. Each peak costs two register reads; only peak 0 is evaluated |
-| `RADAR_REINIT_INTERVAL_MS` | `2000` | minimum distance between two restart attempts for a dead sensor — reinitialisation blocks up to ~2 s |
+| `RADAR_REINIT_INTERVAL_MS` | `500` | minimum distance between two restart attempts for a dead sensor — reinitialisation blocks up to ~2 s |
 
 All sensors measure **simultaneously**; there is no group size any more.
 `systemlib::readRadar()` kicks off a round on all sensors and never waits for

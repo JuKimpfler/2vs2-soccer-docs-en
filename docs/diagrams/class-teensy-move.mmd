@@ -92,7 +92,10 @@ classDiagram
 
     note for Move "Time-slice principle: updateBallPath() computes at most
     PF_SLICE_US per cycle and only when movePath() is not currently
-    using the pathfinder. Proximity to the wall slows moveDir() to 5 %."
+    using the pathfinder. Proximity to the wall slows moveDir() to 5 %.
+    Drive direction is 0° = +Y, positive counter-clockwise.
+    MOVE_FWD_SIGN adjusts the forward component;
+    MOVE_OMEGA_SIGN adjusts the wheel-mix rotation."
 
     note for pathfinder "Time-slice capable: beginSearch() + stepSearch(budgetUs).
     Grid 90 x 120 plus border (92 x 122), PF_MAX_EXPANSIONS = 9000.

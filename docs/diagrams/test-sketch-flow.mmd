@@ -1,0 +1,20 @@
+flowchart TD
+    loop["Cycle: readSensors() and read SwitchBoard"] --> enable{"SW2 motor enable on?"}
+    enable -- "No" --> kill["System kill holds motors off"]
+    enable -- "Yes" --> start{"START enabled?"}
+    start -- "No" --> off["MODUS_AUS, stop motors"]
+    start -- "Yes" --> sw1{"SW1 on?"}
+    sw1 -- "Yes" --> pid["Hold heading at 0° with PID"]
+    sw1 -- "No" --> sw3{"SW3 on?"}
+    sw3 -- "Yes" --> straight["Drive straight with heading PID"]
+    sw3 -- "No" --> sw4{"SW4 on?"}
+    sw4 -- "Yes" --> position["Drive to field centre"]
+    sw4 -- "No" --> sw5{"SW5 on?"}
+    sw5 -- "Yes" --> motors["Held BTN1/2/3/5 (active-low) drive HR/HL/VL/VR at 30%"]
+    sw5 -- "No" --> off
+    pid --> loop
+    straight --> loop
+    position --> loop
+    motors --> loop
+    kill --> loop
+    off --> loop
