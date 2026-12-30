@@ -4,60 +4,6 @@
   "repo_url": "https://git.markdorf-robotics.de/koalas/2vs2_soccer/teensy_code/-/commits/master",
   "commits": [
     {
-      "hash": "e2a4ac3c",
-      "subject": "systemlib: Faehrfunktionen als Wrapper auf Move (Teil 2)",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "dd388ee8",
-      "subject": "systemlib: alten Fahr-Code entfernt (Teil 3)",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "5e27beb8",
-      "subject": "systemlib: Pfadplanung und alte updateBallPath()-Implementi…",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "51622c02",
-      "subject": "systemlib: letzten alten Fahr-Code entfernt (Teil 5)",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "6921f652",
-      "subject": "systemlib: Leerzeilen an den Nahtstellen aufgeraeumt (Teil…",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
-      "hash": "f1d82fe6",
-      "subject": "moveToPointAvoid() in movePath() umbenannt: Aufrufer angepa…",
-      "author": "Julius Kimpfler",
-      "date": "2026-12-03",
-      "branch": "master",
-      "fork_from": null,
-      "merge_from": null
-    },
-    {
       "hash": "9c7f704f",
       "subject": "Sim baut direkt gegen lib/Move",
       "author": "Julius Kimpfler",
@@ -359,6 +305,60 @@
       "subject": "Motoren: ESCON-Rueckmeldung auf Plausibilitaet pruefen -- 0…",
       "author": "Tobias Schauer (Laptop)",
       "date": "2026-12-18",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "03707bb1",
+      "subject": "xxx",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "4daa2727",
+      "subject": "ADC: Linien-Decoder vor dem Motor-ADC richtig parken, MISO-…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "937e4019",
+      "subject": "PDS: Motor-AO-Warnungen entfernt -- ueberlagerten andere Me…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "27018625",
+      "subject": "ADC: SPI-Takt auf 8 MHz, einstellbar ueber ADC_SPI_HZ in pa…",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "e92a20bb",
+      "subject": "ADC: SPI-Takt wieder auf 16 MHz (ADC_SPI_HZ)",
+      "author": "Tobias Schauer (Laptop)",
+      "date": "2026-12-29",
+      "branch": "master",
+      "fork_from": null,
+      "merge_from": null
+    },
+    {
+      "hash": "f83c9fe2",
+      "subject": "PDS: Fehler, Warnungen und Telemetrie-Infos im Logbuch, Deb…",
+      "author": "Tobias Schauer HOME",
+      "date": "2026-12-29",
       "branch": "master",
       "fork_from": null,
       "merge_from": null
