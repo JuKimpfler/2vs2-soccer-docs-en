@@ -48,6 +48,8 @@ void CamC::handleLine(const char* line) {
 
   if (line[0] == 'N') {
     rawValid = false;
+    received = true;
+    lastRxMs = millis();
     return;
   }
 
@@ -82,6 +84,8 @@ void CamC::handleLine(const char* line) {
       blob_h_px = h;
       rawValid = true;
       lastCamUpdateMs = millis();
+      received = true;
+      lastRxMs = lastCamUpdateMs;
     }
   }
 }

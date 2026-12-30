@@ -19,6 +19,7 @@
 #include <SensorGuard.h>
 #include <LineDetector.h>
 #include <Cam.h>
+#include "DiagMeldung.h"
 #include <PID/PID.h>
 #include <ADRC/ADRC.h>
 
@@ -155,6 +156,9 @@ private:
     /// Fuehrt die Werte nach, die es nur fuer die PDS-Anzeige gibt (pds.*).
     /// Laeuft in readSensors() direkt vor PDS.update(), nur im Test-Modus.
     void updatePDS(void);
+    /// Fehler, Warnungen und Infos fuer das Logbuch der GUI. Nur Test-Modus.
+    void updateDiagnose(void);
+    bool lineLedsAn = false; ///< Zustand von enableLINE()
 
     /// Werte, die nur fuer die Anzeige in der GUI gebraucht werden: entweder
     /// gibt es sie sonst nirgends als Variable (Chiptemperatur, Pin ROBO_ID)
@@ -200,7 +204,7 @@ public:
     ADRCConfig cfgASlow; ///< Dreh-Profil "Slow", in setupHeadingController() aus cfgA abgeleitet
     PIDConfig cfgPSlow;  ///< Dreh-Profil "Slow", in setupHeadingController() aus cfgP abgeleitet
 
-    float Energy; // energie verbrauch in Wh seit letztem reset
+    float Energy = 0.0f; // energie verbrauch in Wh seit letztem reset
     bool Energy_reset=false;
     elapsedMillis Energy_reset_t ; // zeit seit letztem Energy_reset in ms
 
@@ -309,6 +313,7 @@ public:
     void giveButtonStates(uint8_t (&buttonStates)[5]) const {for (uint8_t i = 0; i < 5; i++){buttonStates[i] = fancyBTNstates[i];}}; // BTN1..BTN5 vom SwitchBoard, fancyBTN-Statuscodes
     bool giveExpander(uint8_t expnum, uint8_t portnum);
     bool giveExpSwitch(uint8_t switchNumber) const { return SWI[switchNumber]; };
+    bool giveSwitchBoardValid(void) const; // false: ESP-Link weg / SwitchBoard nicht lesbar, Schalterwerte sind dann alt
     bool giveExpStartSwitch(void) const { return startSwitch; };
     bool giveRCJ(void) const { return RCJ; };
     bool giveRCJpresent(void) const { return RCJ_present; };

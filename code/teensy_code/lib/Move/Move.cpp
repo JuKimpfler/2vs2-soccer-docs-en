@@ -1254,7 +1254,6 @@ void Move::setOmniWheelDir(float directionDeg, uint8_t speedPercent, float omega
 
     float w[4];
     static const float wheelAngles[4] = {45, 315, 135, 225};
-    // Serial.println("omega : "+String(omega));  // deaktiviert: blockierendes USB-Serial im 100-Hz-Takt verfaelscht dt
 
     float directionRad = directionDeg * DEG_TO_RAD;
     float speedNorm = speedPercent / 100.0f; // 0..1

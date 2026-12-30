@@ -5,8 +5,8 @@ RPi 5 / PC. Der Teensy schickt **200 Kanäle mit 100 Hz** raus und empfängt
 **50 Floats + 50 Bools + 5 Fast-Floats** zurück.
 
 > PDS läuft nur im Test-Modus. In [`params.h`](../lib/include/params.h) steht
-> `DPDS_Mode` auf `D_Mode_Game`; zum Einschalten dort auf `D_Mode_Test`
-> stellen oder in `platformio.ini` `-DDPDS_Mode=D_Mode_Test` setzen.
+> `DPDS_Mode` auf `D_Mode_Test`; zum Ausschalten dort auf `D_Mode_Game`
+> stellen oder in `platformio.ini` `-DDPDS_Mode=D_Mode_Game` setzen.
 
 ## Wo steht was?
 
@@ -57,7 +57,7 @@ Dass der Sketch erst bei 168 anfängt, macht `-DPDS_AUTO_CHANNEL_BASE=168` in
 | Kanal | Name | Einheit | Quelle |
 |---|---|---|---|
 | `0` | Timer | s | Laufzeit seit Start |
-| `1` | Akku_V | V | INA219 Akku, 1 Hz nachgeführt |
+| `1` | Akku_V | V | INA219 Akku, 10 Hz nachgeführt |
 | `2` | Akku_I | mA | |
 | `3` | Motor_V | V | INA219 VMOT |
 | `4` | Motor_I | mA | |
@@ -170,6 +170,24 @@ Bewegt sich `Motor_AO_Drehz_*` beim Fahren nicht (fest 0, 1650 oder 3300 mV), li
 der ESCON keine Drehzahl: Analogausgang 2 in ESCON Studio auf „Actual Speed“
 (0 V … 3,3 V = −N … +N) stellen bzw. Leitung prüfen. Bewegt er sich, aber
 `Motor_Ist_*` bleibt 0, passt `MOTOR_RPM_FULLSCALE` (params.h) nicht.
+
+### Meldungen im Logbuch
+
+`systemlib::updateDiagnose()` prüft alle 100 ms, ab 5 s nach dem Einschalten. Schwellen und
+Abstände: `DIAG_*` in [`params.h`](../lib/include/params.h).
+
+| Stufe | Wann | Wiederholung |
+|---|---|---|
+| Fehler | ausgefallen: ESP-Link, BNO055, SwitchBoard, Radar, IR-Ring, Linien-ADC, INA219, Port-Expander, Kamera | alle 5 s, danach einmal „wieder OK“ |
+| Warnung | unplausibel: Akkuspannung (4S), CPU-Temperatur, Heading, Position außerhalb des Feldes, Motor-Drehzahlsignal | alle 10 s |
+| Warnung | Zyklen über 10 ms, gesammelt | höchstens alle 10 s |
+| Info | Motoren gesperrt/freigegeben, Partner verbunden/getrennt | bei Änderung |
+| Info | Telemetrie: Akku, Energie, CPU, Zyklus, Position, Heading, Ball | alle 10 s |
+
+- Ohne ESP-Link werden BNO, Radar und SwitchBoard nicht einzeln gemeldet.
+- Linien-ADCs werden nur bei eingeschalteten Linien-LEDs geprüft (Ausfall = alle 8 Kanäle genau 0 mV).
+- Motoren werden nur ab 20 % Sollwert und ohne Motorsperre geprüft.
+- Eine Kamera, die noch nie Daten geschickt hat, wird nur einmal als Warnung gemeldet.
 
 ### Eigene Werte dazunehmen
 

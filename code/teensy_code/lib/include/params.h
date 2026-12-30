@@ -128,6 +128,9 @@ static constexpr float POS_FIELD_Y_CM = 243.0f; ///< Laenge: Wand am eigenen Tor
 #ifndef SYS_EN_SWITCHBOARD
 #define SYS_EN_SWITCHBOARD 1 // SwitchBoard: Schalter, Taster, Start, RCJ-Modul
 #endif
+#ifndef ADC_SPI_HZ
+#define ADC_SPI_HZ 16000000   // SPI-Takt [Hz] aller ADC108S102 (Motor-ADC und Linien-ADCs). Datenblatt: 8..16 MHz
+#endif
 #ifndef SYS_LINE_ADC_BURST
 #define SYS_LINE_ADC_BURST 1    // 1 = Linien-ADCs je ADC als ein Burst (Transaktion + Decoder einmal) statt 48 Einzelzugriffe; gleiche Werte, weniger Overhead
 #endif
@@ -197,6 +200,20 @@ const uint16_t LineSensorSchwelle[48] =
 #ifndef DPDS_Mode
 #define DPDS_Mode D_Mode_Test
 #endif
+
+// ── Meldungen im PDS-Logbuch (systemlib::updateDiagnose(), nur Test-Modus) ──
+#define DIAG_START_MS    5000   // so lange nach dem Einschalten keine Pruefung (ESP/Radar/Kameras fahren hoch)
+#define DIAG_PRUEF_MS    100    // Pruefabstand, je Durchlauf hoechstens eine Meldung
+#define DIAG_ENTPRELL_MS 500    // Stoerung muss so lange anstehen, bevor sie gemeldet wird
+#define DIAG_FEHLER_MS   5000   // Fehler (Sensor ausgefallen) wiederholen
+#define DIAG_WARN_MS     10000  // Warnungen (unplausibler Wert) wiederholen
+#define DIAG_INFO_MS     10000  // Telemetrie-Info
+#define DIAG_AKKU_DA_V   5.0f   // darunter: kein Akku angeschlossen, keine Warnung
+#define DIAG_AKKU_MIN_V  14.0f  // 4S, 3,5 V/Zelle (wie battery.warn_below in channel_config.h)
+#define DIAG_AKKU_MAX_V  17.4f  // 4S voll = 16,8 V (wie CHK_AKKU_V_MAX in CheckSystems)
+#define DIAG_CPU_TEMP_C  80.0f  // siehe platformio.ini (f_cpu)
+#define DIAG_POS_TOL_CM  10.0f  // Position darf so weit ausserhalb des Feldes liegen
+#define DIAG_MOTOR_MIN_PCT 20   // Motor-Rueckmeldung erst ab diesem Sollwert [%] pruefen
 
 // Logik
 #define IR_DISTANCE_SCHWELLE 100 // giveHasBall(): Ballabstand (IR_Distance, mm) darunter = Ball am Kicker

@@ -23,6 +23,9 @@ class ADC108S102 {
         ADC108S102(SPIClass *spi_port, uint8_t chipSelectPin, bool useBinExpander = false) : _spi(spi_port), csPin(chipSelectPin), useBinExp(useBinExpander) {}
         ADC108S102(SPIClass *spi_port, uint8_t chipSelectPinBin1, uint8_t chipSelectPinBin2, uint8_t chipSelectPinBin3,uint8_t chipSelectPort, bool useBinExpander = true) : _spi(spi_port), csPort(chipSelectPort), csPinBin1(chipSelectPinBin1), csPinBin2(chipSelectPinBin2), csPinBin3(chipSelectPinBin3), useBinExp(useBinExpander) {}
         void init();
+        // Chip abwaehlen: CS HIGH bzw. Decoder auf Adresse 7 (kein Chip). Den Decoder kann nur ein
+        // Objekt parken, das ihn auch benutzt (Linien-ADC) -- der Motor-ADC kennt dessen Pins nicht.
+        void deselect();
         void read(uint16_t (&values)[8]);
         int16_t read(uint8_t channel,bool MOT_ADC = false,bool ADC_Mode = false); // Mot_ADC -> Enable if Motor ADC is used / ADC_Mode -> I = false - RPM = true
         int16_t getLastValue(uint8_t channel) const { return lastValue[channel]; }

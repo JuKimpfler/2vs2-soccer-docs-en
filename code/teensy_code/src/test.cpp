@@ -16,7 +16,7 @@
 //           PID_P / PID_D dazu in der GUI (Gruppe "Regler");
 //           abgestimmt: PID_P=0.6, PID_D=0.0 (= GUI-Defaults).
 //    SW3    Gerade ausfahren (mit Heading-PID), Speed = GERADE_SPEED.
-//    SW4    Position fahren: Punkt POS_ZIEL_X/Y anfahren (mit PID).
+//    SW4    Linien-LEDs an/aus (LINE_EN). Wirkt immer, auch ohne START.
 //    SW5    Motor-Test: Taster 1/2/3/5 am SwitchBoard treiben einzeln
 //           HR / HL / VL / VR (Taster halten, Speed MOTOR_TEST_SPEED).
 //
@@ -29,10 +29,6 @@
 // ── Fahrdaten ────────────────────────────────────────────────────────────
 static constexpr int16_t  PID_SOLL_WINKEL = 0;   // Sollwinkel des PID-Tests [Grad]
 static constexpr uint8_t  GERADE_SPEED    = 40;  // Speed fuer SW2 [%]
-static constexpr uint16_t POS_ZIEL_X      = 91;  // Zielpunkt fuer SW3 [cm] (Feldmitte)
-static constexpr uint16_t POS_ZIEL_Y      = 121;
-static constexpr uint8_t  POS_MAX_SPEED   = 40;  // [%]
-static constexpr uint8_t  POS_MIN_SPEED   = 15;  // [%]
 static constexpr uint8_t  MOTOR_TEST_SPEED = 30; // Speed je Motor im Motor-Test [%]
 
 systemlib sys;
@@ -42,7 +38,6 @@ enum TestModus : uint8_t
     MODUS_AUS = 0,       // nichts selektiert oder START aus
     MODUS_PID = 1,       // SW1: Heading halten
     MODUS_GERADE = 2,    // SW2: gerade ausfahren
-    MODUS_POSITION = 3,  // SW3: Position fahren
     MODUS_MOTOR_TEST = 4, // SW5: Einzelmotor-Test ueber die Taster
 };
 
@@ -55,10 +50,29 @@ static const char *modusName(uint8_t m)
     {
     case MODUS_PID: return "PID (Heading halten)";
     case MODUS_GERADE: return "gerade ausfahren";
-    case MODUS_POSITION: return "Position fahren";
     case MODUS_MOTOR_TEST: return "Motor-Test (Taster 1/2/3/5 = HR/HL/VL/VR)";
     default: return "aus";
     }
+}
+
+// SW4 schaltet die Linien-LEDs. Geschrieben wird nur bei einer Aenderung (I2C).
+// Ohne gueltiges SwitchBoard (ESP-Link weg) bleibt der letzte Zustand stehen.
+static void lineLedsSchalten()
+{
+    static bool ledsAn = true; // sys.initialize() schaltet sie ein
+    if (!sys.giveSwitchBoardValid())
+        return;
+
+    const bool soll = sys.giveExpSwitch(3); // SWI[3] = Schiebeschalter SW4
+    if (soll == ledsAn)
+        return;
+
+    ledsAn = soll;
+    sys.enableLINE(ledsAn);
+    // Boden neu einmessen: sonst gilt der Helligkeitssprung beim Einschalten
+    // als Linie. Dabei darf keine Linie unter dem Roboter liegen.
+    sys.resetLineCalibration();
+    PDS.logf("Linien-LEDs: %s", ledsAn ? "an" : "aus");
 }
 
 static void motorenStopp()
@@ -77,17 +91,18 @@ void setup()
     sys.setupHeadingController(false);
 
     PDS.track("Test_Modus", &modus);
-    PDS.log("Grundtest: START=Freigabe, SW2=Mot-Enable, SW1=PID, SW3=gerade, SW4=Position, SW5=Motortest");
+    PDS.log("Grundtest: START=Freigabe, SW2=Mot-Enable, SW1=PID, SW3=gerade, SW4=Linien-LEDs, SW5=Motortest");
 }
 
 void loop()
 {
     sys.readSensors(); // enthaelt PDS.update() im Test-Modus
 
+    lineLedsSchalten();
+
     const bool freigabe = sys.giveExpStartSwitch();
     const bool sw1 = sys.giveExpSwitch(0); // SWI[0] = Schiebeschalter SW1
     const bool sw3 = sys.giveExpSwitch(2); // SW2 = Motor-Enable, s. updateMotors()
-    const bool sw4 = sys.giveExpSwitch(3);
     const bool sw5 = sys.giveExpSwitch(4);
 
     uint8_t soll = MODUS_AUS;
@@ -97,8 +112,6 @@ void loop()
             soll = MODUS_PID;
         else if (sw3)
             soll = MODUS_GERADE;
-        else if (sw4)
-            soll = MODUS_POSITION;
         else if (sw5)
             soll = MODUS_MOTOR_TEST;
     }
@@ -124,10 +137,6 @@ void loop()
 
     case MODUS_GERADE:
         sys.moveDir(0, GERADE_SPEED, 0);
-        break;
-
-    case MODUS_POSITION:
-        sys.moveToPoint(POS_ZIEL_X, POS_ZIEL_Y, SPattern_Trapezoid, POS_MAX_SPEED, POS_MIN_SPEED, 0);
         break;
 
     case MODUS_MOTOR_TEST:
@@ -179,6 +188,4 @@ void loop()
     PDS.plot("PID_D_GUI", PDS.param("PID_D")); // von _aktiv ab, greift der Kp-Guard
     PDS.plot("Kp_aktiv", sys.cfgP.Kp);
     PDS.plot("Kd_aktiv", sys.cfgP.Kd);
-    PDS.plot("Pos_Fortschritt", sys.giveMoveProgress());
-    PDS.plot("Pos_Am_Ziel", sys.giveMoveArrived());
 }

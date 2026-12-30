@@ -13,6 +13,9 @@ public:
 
   // Debug/Zusatz
   bool isValid(uint32_t maxAgeMs = 200) const;
+  // Verbindung (unabhaengig davon, ob ein Tor gesehen wird: die Kamera schickt sonst 'N')
+  bool everReceived() const { return received; }
+  bool isAlive(uint32_t maxAgeMs = 1000) const { return received && (millis() - lastRxMs) <= maxAgeMs; }
   float give_Angle_Cam() const { return angle_cam_deg; }  // relativ zur Kamera
   int   give_BlobH() const { return blob_h_px; }
 
@@ -30,6 +33,8 @@ private:
 
   bool rawValid = false;
   uint32_t lastCamUpdateMs = 0;
+  bool received = false;   // schon einmal eine gueltige Zeile empfangen
+  uint32_t lastRxMs = 0;   // letzte gueltige Zeile (A oder N)
 
   char goal = 'N';
   float angle_cam_deg = 0.0f;

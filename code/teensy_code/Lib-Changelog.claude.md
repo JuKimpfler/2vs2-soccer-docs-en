@@ -247,3 +247,27 @@ Die Belegung je MOx ist gegen den Main-Schaltplan V2.0 geprüft und unverändert
 | MO4 | HR | 6 | IC7 0x20 P3–P5 | 11 / 12 / 13 | IN6 / IN7 |
 
 `MotorXX_ID` sind reine Kennungen ohne Hardware-Wirkung; jetzt `ID = MOx - 1` (VL 0, HL 1, VR 2, HR 3, DR 4).
+
+
+### 17. `lib/systemlib/`, `lib/ADC108S102/`, `lib/Move/` — Debug-Ausgaben entfernt (29.12.2026)
+
+- MISO-Bustest samt Kanal `MISO_Status` und die `IC10 IN…`-Rohbits (alle 5 s, nur Test-Modus) entfernt,
+  dazu die nur dafür genutzten `readDeselected()` / `getLastRaw()`. Der Fix bleibt: `updateMotors()` parkt
+  den Linien-Decoder weiter per `deselect()`.
+- Radar-Status wird nicht mehr alle 5 s wiederholt, sondern nur bei Änderung und nach einem Link-Wechsel.
+- Auskommentierte `Serial.print`-Blöcke in `updateMotors()` und `setOmniWheelDir()` gelöscht.
+
+### 18. `lib/systemlib/` — INA219-Abfrage auf 100 ms, Energiemessung repariert (29.12.2026)
+
+- Test-Modus: INA219-Abfrage alle 100 ms statt alle 5 ms (I2C-Zeit). Der 6-Werte-Mittelwert in
+  `giveMotorCurrent()` umfasst damit rund 0,6 s statt 30 ms.
+- `Energy` blieb immer 0, weil `timer.power / 1000` eine Ganzzahldivision war. Jetzt
+  `Leistung [W] * ms / 3600000` = Wh, wie in `systemlib.h` dokumentiert.
+
+### 19. `lib/systemlib/`, `lib/Cam/`, `lib/include/params.h` — Fehler, Warnungen und Infos im PDS-Logbuch (29.12.2026)
+
+- Neu `systemlib::updateDiagnose()` (nur Test-Modus) und `DiagMeldung.h` (Entprellung, Wiederholung).
+  Ausgefallene Sensoren alle 5 s als Fehler, unplausible Werte alle 10 s als Warnung, Telemetrie alle 10 s
+  als Info. Ersetzt die bisherigen Meldungen zu ESP-Link und Radar. Übersicht: `docs/PDS_Belegung.md`.
+- `CamC`: neu `everReceived()` / `isAlive()`. Auch die Zeile `N` (kein Tor) zählt als Lebenszeichen.
+- `Energy` zählt nur bei gültiger Akkuspannung (ein fehlender INA219 meldet -100 V).

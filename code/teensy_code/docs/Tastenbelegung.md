@@ -23,7 +23,7 @@ Belegung der Schalter im Test-Sketch `src/test.cpp`:
 | 1 | PID-Test: Heading 0° halten (von Hand stoerbar) | - |
 | 2 | Motor-Enable: Motoren freigegeben | Kill: Motoren aus (systemlib::updateMotors) |
 | 3 | Gerade ausfahren mit Heading-PID | - |
-| 4 | Position fahren: Feldmitte anfahren | - |
+| 4 | Linien-LEDs an (auch ohne START) | Linien-LEDs aus |
 | 5 | Motor-Test: Taster 1/2/3/5 treiben HR/HL/VL/VR (halten) | - |
 
 | Button Nr | Single Click | Double Click | long Click|

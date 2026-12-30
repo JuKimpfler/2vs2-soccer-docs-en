@@ -175,16 +175,17 @@ void systemlib::initialize()
 
     setDebugTimeout(0);
 
-#if SYS_EN_MOTORS
-    ADC_Motor.init();
-#endif
-#if SYS_EN_LINE
+    // Immer, auch bei SYS_EN_LINE 0: parkt den Decoder auf Adresse 7 (kein Chip).
+    // Sonst haengen die Adresspins in der Luft und ein Linien-ADC kann auf dem
+    // gemeinsamen SPI-Bus in den Motor-ADC (IC10) hineinfunken.
     ADC_Line1.init();
     ADC_Line2.init();
     ADC_Line3.init();
     ADC_Line4.init();
     ADC_Line5.init();
     ADC_Line6.init();
+#if SYS_EN_MOTORS
+    ADC_Motor.init();
 #endif
 
     setupHeadingController();
@@ -312,8 +313,10 @@ void systemlib::readSensors(void)
     // kosten je Abfrage spuerbar Zeit -- Akkuspannung aendert sich nicht im
     // 100-Hz-Takt, 10 Hz reichen voellig.
     uptime_s = millis() / 1000.0f;
-    if ((timer.power >= 5))
+    if (timer.power >= 100)
     {
+        const uint32_t powerMs = timer.power; // Zeit seit der letzten Messung
+        timer.power = 0;
         timer.cycle = 0;
         timer.cycle_us = 0;
         if (gIna.allow()) // abgeschaltet: alte Werte bleiben stehen
@@ -329,10 +332,10 @@ void systemlib::readSensors(void)
                 Energy = 0;
                 Energy_reset = false;
             }
-            Energy = (INA219_Main.getPower() * ((timer.power / 1000))) + Energy;
+            if (Akku_V > 0.0f) // -100 V = INA219 antwortet nicht, Leistung waere Muell
+                Energy += INA219_Main.getPower() * (powerMs / 3600000.0f); // W * ms -> Wh
             gIna.end();
         }
-        timer.power = 0;
     }
 
     updatePDS();
@@ -661,77 +664,288 @@ void systemlib::updatePDS(void)
     }
 #endif
 
-    // Diagnose-Box: ESP-Link und Radar-Bereitschaft je Sensor als Meldung.
-    // Die Radar-Info kommt per SerialSync (Radar_Con, IDs 46..49) vom ESP --
-    // gemeldet wird nur bei Aenderung, damit die Box nicht zespamt wird.
-    static bool lastEspLink = false;
-    static bool espLinkGemeldet = false;
-    static uint8_t lastRadarOk = 0xFF; // 0xFF = noch nie gemeldet
-    static uint32_t lastRadarMsgMs = 0;
+    updateDiagnose();
+#endif // D_Mode_Test
+}
+
+#if DPDS_Mode == D_Mode_Test
+/// Namen der gesetzten Bits mit Leerzeichen getrennt in buf schreiben, z.B. "Vo Li".
+static const char *bitNamen(char *buf, size_t len, uint8_t maske, const char *const *namen, uint8_t n)
+{
+    size_t pos = 0;
+    buf[0] = '\0';
+    for (uint8_t i = 0; i < n; i++)
+        if ((maske >> i) & 1)
+        {
+            const int w = snprintf(buf + pos, len - pos, "%s%s", pos ? " " : "", namen[i]);
+            if (w < 0 || (size_t)w >= len - pos)
+                break;
+            pos += (size_t)w;
+        }
+    return buf;
+}
+
+/// Antwortet der I2C-Teilnehmer? Nur Adresse senden, kein Registerzugriff.
+static bool i2cDa(TwoWire &bus, uint8_t adresse)
+{
+    bus.beginTransmission(adresse);
+    return bus.endTransmission() == 0;
+}
+#endif
+
+/**
+ * Meldungen fuer das Logbuch der GUI (docs/PDS_Belegung.md, "Meldungen"):
+ *   Fehler  = Sensor/Baustein ausgefallen, alle DIAG_FEHLER_MS wiederholt
+ *   Warnung = unplausibler Wert, alle DIAG_WARN_MS wiederholt
+ *   Info    = wieder OK, Zustandswechsel, Telemetrie alle DIAG_INFO_MS
+ * Laeuft alle DIAG_PRUEF_MS und schickt je Durchlauf hoechstens EINE Meldung: so laeuft
+ * die PDS-Warteschlange (8 Eintraege) nie voll. Texte: max. 48 Zeichen, sonst abgeschnitten.
+ */
+void systemlib::updateDiagnose(void)
+{
+#if DPDS_Mode == D_Mode_Test
+    const uint32_t now = millis();
+    static uint32_t lastMs = 0;
+    if (now < DIAG_START_MS || (uint32_t)(now - lastMs) < DIAG_PRUEF_MS)
+        return; // beim Hochfahren sind ESP, Radar und Kameras noch nicht bereit
+    lastMs = now;
+
+    char namen[32];
+    bool frei = true; // in diesem Durchlauf noch nichts gemeldet
+
+    // ── Fehler: ausgefallene Sensoren ───────────────────────────────────────
+    auto fehler = [&](DiagMeldung &m, uint8_t maske, const char *name, const char *const *teile, uint8_t n)
+    {
+        if (!frei)
+            return;
+        const DiagMeldung::Ergebnis e = m.pruefe(maske, now, DIAG_ENTPRELL_MS, DIAG_FEHLER_MS);
+        if (e == DiagMeldung::NICHTS)
+            return;
+        frei = false;
+        if (e == DiagMeldung::WIEDER_OK)
+            PDS.logf("%s wieder OK", name);
+        else if (n > 0)
+            PDS.error("%s ausgefallen: %s", name, bitNamen(namen, sizeof(namen), maske, teile, n));
+        else
+            PDS.error("%s ausgefallen", name);
+    };
+
+    // Ohne ESP-Link sind BNO, Radar und SwitchBoard zwangslaeufig weg: nur die Ursache melden.
+    static DiagMeldung mEsp, mBno, mSwitch, mRadar;
     const bool espLink = datasync.isConnected();
-    static bool regFehlerGemeldet = false;
-    if (!regFehlerGemeldet && datasync.regFailed() > 0)
+    fehler(mEsp, !espLink, "ESP-Link (BNO, Radar, SwitchBoard)", nullptr, 0);
+    if (espLink)
     {
-        regFehlerGemeldet = true;
-        PDS.error("SerialSync: %u Link-Werte nicht angemeldet (MAX_VARS zu klein) -- fehlen auf der Leitung",
-                  (unsigned)datasync.regFailed());
-    }
-    if (espLink != lastEspLink || !espLinkGemeldet)
-    {
-        lastEspLink = espLink;
-        espLinkGemeldet = true;
-        lastRadarMsgMs = 0; // Link-Wechsel: Radar-Status sofort wieder melden
-        PDS.logf("ESP-Link: %s", espLink ? "OK" : "KEIN LINK zum ESP32");
-    }
-    uint8_t radarOk = 0;
-    for (uint8_t i = 0; i < 4; i++)
-        if (datasync.Radar_Con[i])
-            radarOk |= (uint8_t)(1u << i);
-    // Status regelmaessig wiederholen: Aenderungen, die waehrend eines
-    // Link-Ausfalls passieren (z.B. ESP-Neustart), duerfen nicht verloren
-    // gehen -- sonst bleibt in der Box ein alter Boot-Text stehen.
-    if (radarOk != lastRadarOk || (espLink && (uint32_t)(millis() - lastRadarMsgMs) >= 5000))
-    {
-        lastRadarOk = radarOk;
-        lastRadarMsgMs = millis();
-        if (espLink)
-            PDS.logf("Radar (ESP): Vo=%s Re=%s Hi=%s Li=%s",
-                     (radarOk & 1) ? "OK" : "fehlt",
-                     (radarOk & 2) ? "OK" : "fehlt",
-                     (radarOk & 4) ? "OK" : "fehlt",
-                     (radarOk & 8) ? "OK" : "fehlt");
+        fehler(mBno, !BNO_Valid, "BNO055", nullptr, 0);
+#if SYS_EN_SWITCHBOARD
+        fehler(mSwitch, !swValid, "SwitchBoard", nullptr, 0);
+#endif
+        static const char *const radarNamen[4] = {"Vo", "Re", "Hi", "Li"};
+        uint8_t radarWeg = 0;
+        for (uint8_t i = 0; i < 4; i++)
+            if (!datasync.Radar_Con[i] || (sensorMaskEsp & (1UL << (SB_ESP_RADAR0 + i))))
+                radarWeg |= (uint8_t)(1u << i);
+        fehler(mRadar, radarWeg, "Radar", radarNamen, 4);
     }
 
-    // Motor-Rueckmeldung: welcher ESCON liefert keine plausible Drehzahl?
-    // Bei Aenderung sofort, sonst alle 10 s wiederholen, solange etwas fehlt.
-    static uint8_t lastFbBad = 0;
-    static uint32_t lastFbMsgMs = 0;
-    const MotorData *const fbMot[4] = {&MoDataVL, &MoDataVR, &MoDataHL, &MoDataHR};
-    uint8_t fbBad = 0;
-    bool alleAoNull = true;
+    // Antwortet der IR-Ring nicht, liefert Wire 0xFF-Bytes -> Rohabstand 65535.
+    static DiagMeldung mIr;
+    fehler(mIr, gIR.disabled() || IR_rawDistance >= 65535.0f, "IR-Ring", nullptr, 0);
+
+#if SYS_EN_LINE
+    // Ein fehlender Linien-ADC liefert auf allen 8 Kanaelen genau 0 mV (updateLine()).
+    // Nur mit eingeschalteten LEDs pruefen, im Dunkeln koennen 0 mV echt sein.
+    static const char *const lineNamen[6] = {"1", "2", "3", "4", "5", "6"};
+    static DiagMeldung mLinie;
+    uint8_t linieWeg = 0;
+    if (gLine.disabled())
+        linieWeg = 0x3F;
+    else if (lineLedsAn)
+        for (uint8_t i = 0; i < 6; i++)
+        {
+            bool alleNull = true;
+            for (uint8_t j = 0; j < 8 && alleNull; j++)
+                alleNull = line_array[i * 8 + j] == 0;
+            if (alleNull)
+                linieWeg |= (uint8_t)(1u << i);
+        }
+    fehler(mLinie, linieWeg, "Linien-ADC", lineNamen, 6);
+#endif
+
+#if SYS_EN_POWER
+    // Antwortet ein INA219 nicht, meldet getBusVoltage() -100 V.
+    static const char *const inaNamen[2] = {"Akku", "VMOT"};
+    static DiagMeldung mIna;
+    const uint8_t inaWeg = gIna.disabled() ? 3 : (uint8_t)((Akku_V < -50.0f ? 1 : 0) | (Motor_V < -50.0f ? 2 : 0));
+    fehler(mIna, inaWeg, "INA219", inaNamen, 2);
+#endif
+
+    // Port-Expander der Main-Platine: haben keine eigene Rueckmeldung, deshalb alle
+    // DIAG_FEHLER_MS kurz anpingen (3 x Adressbyte bei 1 MHz).
+    static const char *const expNamen[3] = {"IC8", "IC9", "IC7"}; // Freigaben, MO1+MO2, MO3+MO4
+    static DiagMeldung mExp;
+    static uint32_t lastPingMs = 0;
+    static uint8_t expWeg = 0;
+    if (lastPingMs == 0 || (uint32_t)(now - lastPingMs) >= DIAG_FEHLER_MS)
+    {
+        lastPingMs = now;
+        expWeg = i2cDa(I2C_MAIN, EXP_POWER_ADDRESS) ? 0 : 1;
+#if SYS_EN_MOTORS
+        expWeg |= i2cDa(I2C_MAIN, EXP_MO12_ADDRESS) ? 0 : 2;
+        expWeg |= i2cDa(I2C_MAIN, EXP_MO34_ADDRESS) ? 0 : 4;
+#endif
+    }
+    fehler(mExp, expWeg, "Expander", expNamen, 3);
+
+    // Kameras: Fehler nur, wenn schon einmal Daten kamen. Eine nie gesehene Kamera ist
+    // evtl. nicht eingebaut und wird unten nur einmal gemeldet.
+    static const char *const camNamen[2] = {"1", "2"};
+    static DiagMeldung mCam;
+    const uint8_t camNie = (uint8_t)((Cam1.everReceived() ? 0 : 1) | (Cam2.everReceived() ? 0 : 2));
+    const uint8_t camStumm = (uint8_t)((Cam1.isAlive() ? 0 : 1) | (Cam2.isAlive() ? 0 : 2));
+    fehler(mCam, camStumm & (uint8_t)~camNie, "Kamera", camNamen, 2);
+
+    // Einmalige Meldungen
+    static bool regGemeldet = false, startGemeldet = false, camNieGemeldet = false;
+    if (frei && !regGemeldet && datasync.regFailed() > 0)
+    {
+        regGemeldet = true;
+        frei = false;
+        PDS.error("SerialSync: %u Werte fehlen (MAX_VARS)", (unsigned)datasync.regFailed());
+    }
+    if (frei && !camNieGemeldet && camNie && now >= 2 * DIAG_START_MS)
+    {
+        camNieGemeldet = true;
+        frei = false;
+        PDS.warn("Kamera %s: noch nie Daten empfangen", bitNamen(namen, sizeof(namen), camNie, camNamen, 2));
+    }
+    if (frei && !startGemeldet && now >= DIAG_START_MS + 2 * DIAG_ENTPRELL_MS)
+    {
+        startGemeldet = true;
+        uint8_t weg = mEsp.gemeldet() | mBno.gemeldet() | mSwitch.gemeldet() | mRadar.gemeldet() |
+                      mIr.gemeldet() | mExp.gemeldet() | mCam.gemeldet();
+#if SYS_EN_LINE
+        weg |= mLinie.gemeldet();
+#endif
+#if SYS_EN_POWER
+        weg |= mIna.gemeldet();
+#endif
+        if (!weg)
+        {
+            frei = false;
+            PDS.log("Sensorcheck: alle Sensoren antworten");
+        }
+    }
+
+    // ── Warnungen: unplausible Werte ────────────────────────────────────────
+    // true = jetzt warnen. Das Ende einer Warnung wird nicht gemeldet.
+    auto warnung = [&](DiagMeldung &m, uint8_t maske, uint32_t entprellMs) -> bool
+    {
+        if (!frei || m.pruefe(maske, now, entprellMs, DIAG_WARN_MS) != DiagMeldung::MELDEN)
+            return false;
+        frei = false;
+        return true;
+    };
+
+#if SYS_EN_POWER
+    // Unter DIAG_AKKU_DA_V haengt kein Akku dran (Betrieb am USB): keine Warnung.
+    static DiagMeldung wAkku;
+    const uint8_t akku = Akku_V > DIAG_AKKU_MAX_V                                   ? 2
+                         : (Akku_V > DIAG_AKKU_DA_V && Akku_V < DIAG_AKKU_MIN_V) ? 1
+                                                                                    : 0;
+    if (warnung(wAkku, akku, 2000)) // 2 s: Einbrueche beim Anfahren sind normal
+        PDS.warn("Akku %.1f V: %s", Akku_V, akku == 1 ? "fast leer, bald laden" : "unplausibel hoch (4S)");
+#endif
+
+    static DiagMeldung wTemp;
+    if (warnung(wTemp, pds.cpuTemp > DIAG_CPU_TEMP_C, 1000))
+        PDS.warn("CPU %.0f C: zu heiss (Abschaltung bei 90)", pds.cpuTemp);
+
+    if (espLink)
+    {
+        static DiagMeldung wHeading, wPos;
+        if (warnung(wHeading, BNO_Valid && !(fabsf(BNO_OrbitDir) <= 180.5f), DIAG_ENTPRELL_MS)) // auch NaN
+            PDS.warn("Heading unplausibel: %.1f Grad", BNO_OrbitDir);
+
+        auto ausserhalb = [](float v, float max)
+        { return !(v >= -DIAG_POS_TOL_CM && v <= max + DIAG_POS_TOL_CM); }; // auch NaN
+        const bool posFalsch = (Position.XValid && ausserhalb(Position.X, feld_x)) ||
+                               (Position.YValid && ausserhalb(Position.Y, feld_y));
+        if (warnung(wPos, posFalsch, DIAG_ENTPRELL_MS))
+            PDS.warn("Position ausserhalb Feld: X=%.0f Y=%.0f cm", Position.X, Position.Y);
+    }
+
+#if SYS_EN_MOTORS
+    // Nur waehrend der Fahrt: im Stand (VMOT aus, Kill) waere die Meldung Dauerrauschen.
+    static const char *const motNamen[4] = {"VL", "VR", "HL", "HR"};
+    static DiagMeldung wFb, wSteht;
+    const MotorData *const mot[4] = {&MoDataVL, &MoDataVR, &MoDataHL, &MoDataHR};
+    uint8_t fbFalsch = 0, steht = 0;
     for (uint8_t i = 0; i < 4; i++)
     {
-        if (!fbMot[i]->fb_ok)
-            fbBad |= (uint8_t)(1u << i);
-        if (fbMot[i]->AO_rpm_mV >= MOTOR_AO_VALID_MIN_MV || fbMot[i]->AO_cur_mV >= MOTOR_AO_VALID_MIN_MV)
-            alleAoNull = false;
+        if (pds.gesperrt || !mot[i]->Enable || fabsf((float)mot[i]->Speed) < DIAG_MOTOR_MIN_PCT)
+            continue;
+        if (!mot[i]->fb_ok)
+            fbFalsch |= (uint8_t)(1u << i);
+        else if (!mot[i]->is_running)
+            steht |= (uint8_t)(1u << i);
     }
-    // Erst nach 2 s: vorher hat updateMotors() ggf. noch nie gelesen, und VMOT/ESCON laufen an.
-    if (millis() >= 2000 &&
-        (fbBad != lastFbBad || (fbBad && (uint32_t)(millis() - lastFbMsgMs) >= 10000)))
+    if (warnung(wFb, fbFalsch, 1000))
+        PDS.warn("Motor %s: Drehzahlsignal ungueltig", bitNamen(namen, sizeof(namen), fbFalsch, motNamen, 4));
+    if (warnung(wSteht, steht, 1000))
+        PDS.warn("Motor %s: angesteuert, dreht nicht", bitNamen(namen, sizeof(namen), steht, motNamen, 4));
+#endif
+
+    // Zu lange Zyklen: gesammelt, nicht einzeln. Die Zyklen vor dem Start-Fenster zaehlen nicht.
+    static bool zyklusInit = false;
+    static uint32_t zyklusAlt = 0, lastZyklusMs = 0;
+    if (!zyklusInit)
     {
-        lastFbBad = fbBad;
-        lastFbMsgMs = millis();
-        if (!fbBad)
-            PDS.logf("Motor-Rueckmeldung: alle 4 ESCON OK");
-        else if (alleAoNull)
-            PDS.warn("Motor-Rueckmeldung: ALLE 8 ESCON-Ausgaenge 0 V -- VMOT aus (SW3/Kill)? "
-                     "Sonst Motor-ADC (IC10, CS Pin 30) oder ESCON-Analogausgaenge nicht konfiguriert");
+        zyklusInit = true;
+        zyklusAlt = cycleOverCount;
+    }
+    if (frei && cycleOverCount != zyklusAlt && (uint32_t)(now - lastZyklusMs) >= DIAG_WARN_MS)
+    {
+        PDS.warn("%lu Zyklen zu lang, zuletzt %.1f ms", (unsigned long)(cycleOverCount - zyklusAlt),
+                 cycleOverLast_us / 1000.0f);
+        zyklusAlt = cycleOverCount;
+        lastZyklusMs = now;
+        frei = false;
+    }
+
+    // ── Info: Zustandswechsel und Telemetrie ────────────────────────────────
+    static int8_t lastGesperrt = -1, lastPartner = -1;
+    if (frei && lastGesperrt != (int8_t)pds.gesperrt)
+    {
+        lastGesperrt = pds.gesperrt;
+        frei = false;
+        PDS.logf("Motoren: %s", pds.gesperrt ? "gesperrt" : "freigegeben");
+    }
+    const bool partner = givePartnerLinked();
+    if (frei && lastPartner != (int8_t)partner)
+    {
+        lastPartner = partner;
+        frei = false;
+        PDS.logf("Partner-Roboter: %s", partner ? "verbunden" : "nicht verbunden");
+    }
+
+    static uint32_t lastInfoMs = 0;
+    static bool zeile2 = false;
+    if (frei && zeile2)
+    {
+        zeile2 = false;
+        if (Position.XValid && Position.YValid)
+            PDS.logf("Pos %.0f/%.0f cm, Heading %.0f, Ball %.0f cm", Position.X, Position.Y, BNO_OrbitDir,
+                     IR_Distance * PDS_BALL_DIST_TO_CM);
         else
-            PDS.warn("Motor-Rueckmeldung ungueltig (Drehzahl-AO am Anschlag): VL=%s VR=%s HL=%s HR=%s -- "
-                     "Analogausgang 2 in ESCON Studio auf Ist-Drehzahl stellen",
-                     (fbBad & 1) ? "FEHLT" : "ok", (fbBad & 2) ? "FEHLT" : "ok",
-                     (fbBad & 4) ? "FEHLT" : "ok", (fbBad & 8) ? "FEHLT" : "ok");
+            PDS.logf("Pos --, Heading %.0f, Ball %.0f cm", BNO_OrbitDir, IR_Distance * PDS_BALL_DIST_TO_CM);
+    }
+    else if (frei && (uint32_t)(now - lastInfoMs) >= DIAG_INFO_MS)
+    {
+        lastInfoMs = now;
+        zeile2 = true;
+        PDS.logf("Akku %.1fV %.1fA %.2fWh CPU %.0fC Zyklus %.1fms", Akku_V, Akku_I / 1000.0f, Energy,
+                 pds.cpuTemp, cycleTime_us / 1000.0f);
     }
 #endif // D_Mode_Test
 }
@@ -1230,15 +1444,7 @@ void systemlib::updateMotors(void)
     Motor12_EXP.write(out & 0xFF);
     Motor34_EXP.write(out >> 8);
 
-    /*for(int i = 0 ; i<8 ; i++){
-        Serial.print("channel ");
-        Serial.print(i);
-        Serial.print(" : ");
-        Serial.println(ADC_Motor.read(i));
-    }
-
-    Serial.println(ADC_Motor.read(0)-ADC_Motor.read(1));
-    */
+    ADC_Line1.deselect(); // Decoder parken: kein Linien-ADC darf in den Motor-ADC hineinsenden
 
     motorSampleUs = micros(); // Zeitstempel der Drehzahlmessung (fuer Totzeitausgleich in calculatePosition)
 #if SYS_MOTOR_ADC_INORDER
@@ -1360,6 +1566,7 @@ void systemlib::enableLIGHTBARRIER(bool enable)
 
 void systemlib::enableLINE(bool enable)
 {
+    lineLedsAn = enable;
     Power_EXP.writePin(LINE_EN, enable);
 }
 
@@ -1441,6 +1648,11 @@ void systemlib::readExpanders(void)
     fancyBTNstates[2] = BTN3.getStatusCode();
     fancyBTNstates[3] = BTN4.getStatusCode();
     fancyBTNstates[4] = BTN5.getStatusCode();
+}
+
+bool systemlib::giveSwitchBoardValid(void) const
+{
+    return swValid;
 }
 
 bool systemlib::giveExpander(uint8_t expnum, uint8_t portnum)

@@ -1,4 +1,5 @@
 #include "ADC108S102.h"
+#include "params.h" // ADC_SPI_HZ
 
 // vielleicht muss man die Return werte & 0x0FFF machen, da die oberen 4 bit nicht relevant sind. (12 bit ADC)????
 
@@ -47,7 +48,7 @@ int16_t ADC108S102::read(uint8_t channel,bool MOT_ADC,bool ADC_Mode)
     if (channel > 7)
         return 0; // Invalid channel
 
-    _spi->beginTransaction(SPISettings(16000000, MSBFIRST, SPI_MODE3));
+    _spi->beginTransaction(SPISettings(ADC_SPI_HZ, MSBFIRST, SPI_MODE3));
 
     int16_t result = 0;
 
@@ -105,7 +106,7 @@ int16_t ADC108S102::read(uint8_t channel,bool MOT_ADC,bool ADC_Mode)
  */
 void ADC108S102::read(uint16_t (&values)[8])
 {
-    _spi->beginTransaction(SPISettings(14000000, MSBFIRST, SPI_MODE3));
+    _spi->beginTransaction(SPISettings(ADC_SPI_HZ, MSBFIRST, SPI_MODE3));
     if(!useBinExp){
         digitalWriteFast(csPin, LOW);
     }
@@ -147,9 +148,24 @@ int16_t ADC108S102::scaleMotorCur(int16_t result_raw)
     return map(result_raw, 1650, 0, 0, 6000);
 }
 
+void ADC108S102::deselect()
+{
+    if (!useBinExp)
+    {
+        digitalWriteFast(csPin, HIGH);
+    }
+    else
+    {
+        digitalWriteFast(csPinBin1, getAddressForLowPin(7).A0);
+        digitalWriteFast(csPinBin2, getAddressForLowPin(7).A1);
+        digitalWriteFast(csPinBin3, getAddressForLowPin(7).A2);
+    }
+    delayNanoseconds(100); // Laufzeit 74HC138 + Kabel, bis der alte Chip MISO losgelassen hat
+}
+
 void ADC108S102::readBurst(int16_t (&raw_mV)[8])
 {
-    _spi->beginTransaction(SPISettings(16000000, MSBFIRST, SPI_MODE3));
+    _spi->beginTransaction(SPISettings(ADC_SPI_HZ, MSBFIRST, SPI_MODE3));
     for (uint8_t k = 0; k < 8; k++)
     {
         int16_t r;
@@ -161,13 +177,13 @@ void ADC108S102::readBurst(int16_t (&raw_mV)[8])
         }
         else
         {
-            digitalWrite(csPinBin1, getAddressForLowPin(csPort).A0);
-            digitalWrite(csPinBin2, getAddressForLowPin(csPort).A1);
-            digitalWrite(csPinBin3, getAddressForLowPin(csPort).A2);
+            digitalWriteFast(csPinBin1, getAddressForLowPin(csPort).A0);
+            digitalWriteFast(csPinBin2, getAddressForLowPin(csPort).A1);
+            digitalWriteFast(csPinBin3, getAddressForLowPin(csPort).A2);
             r = _spi->transfer16(comandlist[k]);
-            digitalWrite(csPinBin1, getAddressForLowPin(7).A0);
-            digitalWrite(csPinBin2, getAddressForLowPin(7).A1);
-            digitalWrite(csPinBin3, getAddressForLowPin(7).A2);
+            digitalWriteFast(csPinBin1, getAddressForLowPin(7).A0);
+            digitalWriteFast(csPinBin2, getAddressForLowPin(7).A1);
+            digitalWriteFast(csPinBin3, getAddressForLowPin(7).A2);
         }
         raw_mV[k] = map(r, 0, 4060, 0, 3300);
         lastValue[k] = raw_mV[k];
